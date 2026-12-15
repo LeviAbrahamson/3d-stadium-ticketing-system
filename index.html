@@ -169,11 +169,11 @@ const V=(x,y,z)=>new THREE.Vector3(x,y,z);
 /* ---------- renderer ---------- */
 const mobile=matchMedia('(max-width:900px)').matches;
 const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
-renderer.setPixelRatio(Math.min(devicePixelRatio,mobile?1.5:1.75));
+let pr=Math.min(devicePixelRatio,1.5);const minPr=Math.min(devicePixelRatio,mobile?0.75:1);renderer.setPixelRatio(pr);
 renderer.setSize(innerWidth,innerHeight);
 renderer.outputEncoding=THREE.sRGBEncoding;
 renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.0;
-renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;
+renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.shadowMap.autoUpdate=false;
 $('#app').appendChild(renderer.domElement);
 const scene=new THREE.Scene();
 const camera=new THREE.PerspectiveCamera(48,innerWidth/innerHeight,0.8,9000);
@@ -327,14 +327,18 @@ S.forEach(s=>{o.position.set(s.x,s.y,s.z);o.rotation.set(0,s.yaw,0);o.scale.setS
 const crowd=[];S.forEach(s=>crowd.push({x:s.x,y:s.y,z:s.z,yaw:s.yaw,s}));const ZERO=new THREE.Matrix4().makeScale(0,0,0);
 D.ga.forEach(g=>{const n=Math.round(g.amount*(isGrass(g)?0.28:0.42));let k=0,tries=0;const xs=g.P.map(p=>p[0]),zs=g.P.map(p=>p[1]);const x0=Math.min(...xs),x1=Math.max(...xs),z0=Math.min(...zs),z1=Math.max(...zs);
  while(k<n&&tries<n*20){tries++;const x=x0+rnd()*(x1-x0),z=z0+rnd()*(z1-z0);if(!inPoly(x,z,g.P))continue;crowd.push({x,y:g.hf([x,z])-(isGrass(g)?0.42:0),z,yaw:Math.atan2(-g.o[0],-g.o[1])+(rnd()-.5)*.8});k++}});
-const bodyG=(()=>{const t=new THREE.CapsuleGeometry(0.17,0.34,2,8);t.rotateX(-0.12);t.translate(0,0.86,-0.07);const arm=x=>{const a=new THREE.CapsuleGeometry(0.055,0.34,2,5);a.rotateX(0.5);a.translate(x,0.78,0.02);return a};
+const bodyG=(()=>{const t=new THREE.CapsuleGeometry(0.17,0.34,1,6);t.rotateX(-0.12);t.translate(0,0.86,-0.07);const arm=x=>{const a=new THREE.CapsuleGeometry(0.055,0.34,1,4);a.rotateX(0.5);a.translate(x,0.78,0.02);return a};
  return merge([[t,[1,1,1]],[arm(0.21),[1,1,1]],[arm(-0.21),[1,1,1]],[box(0.36,0.15,0.44,0,0.52,0.12),[.2,.22,.27]],[box(0.32,0.44,0.13,0,0.28,0.32),[.2,.22,.27]],[box(0.32,0.07,0.22,0,0.035,0.38),[.12,.12,.12]]])})();
-const headG=merge([[(()=>{const h=new THREE.SphereGeometry(0.108,12,9);h.scale(1,1.12,1.05);h.translate(0,1.25,-0.06);return h})(),[1,1,1]],[(()=>{const h=new THREE.SphereGeometry(0.112,12,6,0,Math.PI*2,0,1.2);h.translate(0,1.27,-0.075);return h})(),[.55,.5,.45]]]);
+const headG=merge([[(()=>{const h=new THREE.SphereGeometry(0.108,8,6);h.scale(1,1.12,1.05);h.translate(0,1.25,-0.06);return h})(),[1,1,1]],[(()=>{const h=new THREE.SphereGeometry(0.112,8,3,0,Math.PI*2,0,1.2);h.translate(0,1.27,-0.075);return h})(),[.55,.5,.45]]]);
 const people=new THREE.InstancedMesh(bodyG,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.85}),crowd.length);
 const heads=new THREE.InstancedMesh(headG,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.65}),crowd.length);
 people.receiveShadow=heads.receiveShadow=true;
 {const c=new THREE.Color();const shirts=['#f4f4f4','#0b6e3b','#ffd23f','#1c4fa0','#c8102e','#111','#ff8c42','#6d8ab8','#e7e1d1','#4a4a4a','#0a8f6a','#b03a2e','#ffffff','#f0c419'];const skins=['#8d5524','#c68642','#e0ac69','#5a3825','#f1c27d','#3b2219','#ffdbac','#7a4a2b'];
- crowd.forEach((p,j)=>{if(p.s)p.s.pi=j;o.position.set(p.x,p.y,p.z);o.rotation.set(0,p.yaw+(rnd()-.5)*.25,0);o.scale.setScalar(0.92+rnd()*0.16);o.updateMatrix();p.m=o.matrix.clone();const mm=p.s&&p.s.st!==1?ZERO:p.m;people.setMatrixAt(j,mm);heads.setMatrixAt(j,mm);people.setColorAt(j,c.set(pick(shirts)));heads.setColorAt(j,c.set(pick(skins)))})}
+ crowd.forEach((p,j)=>{if(p.s)p.s.pi=j;o.position.set(p.x,p.y,p.z);o.rotation.set(0,p.yaw+(rnd()-.5)*.25,0);o.scale.setScalar(0.92+rnd()*0.16);o.updateMatrix();p.m=o.matrix.clone();p.cb=new THREE.Color(pick(shirts));p.ch=new THREE.Color(pick(skins))})}
+// only people who are actually there get drawn: they are packed at the front of the buffers and count is cut to match
+function layoutCrowd(){let j=0;for(const p of crowd){p.slot=-1;if(p.s&&p.s.st!==1)continue;p.slot=j;const m=p.s&&p.s===hiddenSeat?ZERO:p.m;people.setMatrixAt(j,m);heads.setMatrixAt(j,m);people.setColorAt(j,p.cb);heads.setColorAt(j,p.ch);j++}
+ people.count=heads.count=j;people.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=people.instanceColor.needsUpdate=heads.instanceColor.needsUpdate=true}
+people.setColorAt(0,new THREE.Color());heads.setColorAt(0,new THREE.Color());
 scene.add(seatMesh,people,heads);
 
 /* ---------- roofs over the shaded stands ---------- */
@@ -441,7 +445,7 @@ let night=false;
 function setTime(n){night=n;
  if(!n){sun.position.set(-150,260,-170);sun.intensity=2.6;hemi.intensity=.55;hemi.color.set(0xd6e6ff);skyU.top.value.set('#2a64b8');skyU.hor.value.set('#cfe0ee');skyU.sunCol.value.set('#fff2d6');skyU.cloud.value=1;scene.fog.color.set('#cfe0ee')}
  else{sun.position.set(-20,260,25);sun.intensity=0;hemi.intensity=.22;hemi.color.set(0x8fa3c9);skyU.top.value.set('#03060f');skyU.hor.value.set('#141d33');skyU.sunCol.value.set('#000');skyU.cloud.value=.25;scene.fog.color.set('#141d33')}
- skyU.sunDir.value.copy(sun.position).normalize();sun.castShadow=!n;spot.intensity=n?3.4:0;
+ skyU.sunDir.value.copy(sun.position).normalize();sun.castShadow=!n;spot.castShadow=n;spot.intensity=n?3.4:0;renderer.shadowMap.needsUpdate=true;
  glows.forEach(g=>g.visible=n);lampMats.forEach(m=>m.emissiveIntensity=n?2.4:.12);towerMat.emissive.set(n?0xffffff:0x000000);towerMat.emissiveIntensity=n?.9:0;M.facade.emissiveIntensity=n?1.1:0;M.ads.emissiveIntensity=n?1.25:.9;
  if(scene.environment)scene.environment.dispose();scene.environment=pmrem.fromScene(envScene,0.04).texture;
  $('#nightBtn').classList.toggle('on',n);$('#nightBtn').textContent=n?'Day':'Night'}
@@ -488,8 +492,8 @@ function orbitTo(pos,target,op={}){mode='orbit';camera.near=0.8;flyTo(pos,lookQ(
 function flyToStand(n){if(mode!=='orbit')leaveSeat(true);const s=standInfo.find(x=>x.n===n);if(!s)return;const t=s.c.clone().setY(s.c.y*0.5);orbitTo(t.clone().multiplyScalar(-0.3).setY(62),t)}
 function overview(){if(mode!=='orbit')leaveSeat(true);orbitTo(V(230,215,300),V(0,0,0))}
 function eyeOf(x,y,z,yaw){return V(x-Math.sin(yaw)*0.06,y+1.18,z-Math.cos(yaw)*0.06)}
-function hidePerson(s,hide){if(!s||s.pi<0)return;const m=hide||s.st!==1?ZERO:crowd[s.pi].m;people.setMatrixAt(s.pi,m);heads.setMatrixAt(s.pi,m);people.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=true}
-let hiddenSeat=null;
+function hidePerson(s,hide){if(!s||s.pi<0)return;const p=crowd[s.pi];if(p.slot<0)return;const m=hide?ZERO:p.m;people.setMatrixAt(p.slot,m);heads.setMatrixAt(p.slot,m);people.instanceMatrix.needsUpdate=heads.instanceMatrix.needsUpdate=true}
+let hiddenSeat=null;layoutCrowd();
 function seatView(eye){const quick=mode!=='orbit';if(mode==='orbit'){saved.p.copy(camera.position);saved.t.copy(controls.target)}
  mode='flying';controls.enabled=false;camera.near=0.05;
  const dir=V(0,0.6,0).sub(eye).normalize();look.ty=look.yaw=Math.atan2(-dir.x,-dir.z);look.tp=look.pitch=Math.asin(dir.y);look.tf=look.fov=mobile?70:60;
@@ -568,7 +572,10 @@ addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updat
 
 /* ---------- loop ---------- */
 const v=new THREE.Vector3(),camMk=$('#camMk'),camLn=$('#camLn');let roofOp=.95,lblOp=0,last=performance.now();const eul=new THREE.Euler(0,0,0,'YXZ');
-function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;
+let pfT=0,pfN=0,pfSlow=0;
+function perf(ms){if(document.hidden||ms>250)return;pfT+=ms;pfN++;if(pfT<1500)return;const avg=pfT/pfN;pfT=pfN=0;
+ if(avg>24&&pr>minPr){if(++pfSlow>=2){pr=Math.max(minPr,pr-0.25);renderer.setPixelRatio(pr);renderer.shadowMap.needsUpdate=true;pfSlow=0}}else pfSlow=0}
+function loop(now){requestAnimationFrame(loop);perf(now-last);const dt=Math.min(.05,(now-last)/1000);last=now;
  if(fl)stepFlight(now);
  else if(mode==='seat'){const a=1-Math.exp(-dt*9);look.yaw+=(look.ty-look.yaw)*a;look.pitch+=(look.tp-look.pitch)*a;look.fov+=(look.tf-look.fov)*a;camera.quaternion.setFromEuler(eul.set(look.pitch,look.yaw,0));camera.fov=look.fov;camera.updateProjectionMatrix()}
  else if(controls.enabled)controls.update();
@@ -591,8 +598,8 @@ setTimeout(()=>{$('#load').style.opacity=0;setTimeout(()=>$('#load').style.displ
 function applyLive(d){if(!d||d.n!==S.length||typeof d.s!=='string')return;let bytes;try{bytes=Uint8Array.from(atob(d.s),c=>c.charCodeAt(0))}catch(e){return}
  const lost=[];let changed=0;
  for(let i=0;i<S.length;i++){const st=(bytes[i>>2]>>((i&3)*2))&3,s=S[i];if(st===s.st)continue;s.st=st;changed++;
-  if(s!==hiddenSeat)hidePerson(s,false);if(basket.has(i)&&st!==0){basket.delete(i);lost.push(s)}seatMesh.setColorAt(i,seatColor(i))}
- seatMesh.instanceColor.needsUpdate=true;
+  if(basket.has(i)&&st!==0){basket.delete(i);lost.push(s)}seatMesh.setColorAt(i,seatColor(i))}
+ seatMesh.instanceColor.needsUpdate=true;if(changed)layoutCrowd();
  gaSold=Array.isArray(d.ga)?d.ga.map(v=>typeof v==='number'?v:null):[];
  const at=Date.parse(d.at);liveAt=isNaN(at)?Date.now():at;
  standInfo.forEach(si=>{si.open=S.filter(s=>B[s.bi].stand===si.n&&s.st===0).length});renderStands();renderStats();
@@ -600,7 +607,7 @@ function applyLive(d){if(!d||d.n!==S.length||typeof d.s!=='string')return;let by
  if(lost.length){cart();$('#findMsg').textContent=`${lost.length} seat${lost.length>1?'s were':' was'} just sold and left your basket.`}}
 (async()=>{if(!window.claude||!claude.use)return;const t=setTimeout(()=>{},10000);try{const db=await claude.use('db');clearTimeout(t);if(!db)return;
  db.doc('live/availability').onSnapshot(snap=>{if(snap.exists)applyLive(snap.data())},()=>{})}catch(e){clearTimeout(t)}})();
-window.__stadium={applyLive,S,B,D,select,selectGA,enterSeat,leaveSeat,setTime,flyToStand,overview,camera,controls,get mode(){return mode},get fl(){return fl},key};
+window.__stadium={renderer,scene,applyLive,S,B,D,select,selectGA,enterSeat,leaveSeat,setTime,flyToStand,overview,camera,controls,get mode(){return mode},get fl(){return fl},key};
 }
 }
 </script>
