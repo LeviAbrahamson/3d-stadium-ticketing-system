@@ -77,11 +77,15 @@
  <div id="load"><div><div class="big">Building the Bullring…</div><p id="loadMsg">Loading 3D engine</p><div id="lbar"><i></i></div></div></div>
  <div id="labels"></div>
  <div id="tools" class="float">
+  <button id="mapBtn" title="See every block from above">Seat map</button>
   <button id="rotBtn" title="Slow 360° turn">Rotate</button>
   <button id="availBtn" title="Show open seats in green">Open seats</button>
-  <button id="nightBtn" title="Switch the floodlights on">Floodlights</button>
+  <button id="nightBtn" title="Switch between floodlights and daylight" class="on">Floodlights</button>
   <button id="resetBtn">Overview</button>
  </div>
+ <div id="rings" class="float"><button data-f="ground">Ground</button><button data-f="upper">Upper decks</button><button data-f="suites">Suites</button></div>
+ <div id="tip" hidden></div>
+ <div id="pic" class="float" hidden><span id="picTxt"></span><button id="picBtn">Live 3D</button></div>
  <div id="floors" class="float" hidden></div>
  <div id="seatnav" class="float hide">
   <button id="pSeat" title="Seat to the left">◀ Seat</button>
@@ -99,10 +103,10 @@
  <div class="top"><span id="cStatus" class="status"></span><button id="closeCard" class="plain" aria-label="Close">✕</button></div>
  <h2 id="cStand"></h2>
  <p class="mute" id="cSide"></p>
- <div class="grid" id="cGrid"></div>
- <dl id="cInfo"></dl>
+ <div class="tiles" id="cGrid"></div>
+ <div class="chips" id="cInfo"></div>
  <div id="cGa" class="f" hidden><span>Tickets</span><div class="step"><button type="button" id="gDn" aria-label="Fewer tickets">−</button><output id="gQty">1</output><button type="button" id="gUp" aria-label="More tickets">+</button></div></div>
- <div class="row"><button id="viewBtn">Sit in this seat</button><button class="pri" id="addBtn">Add to basket</button></div>
+ <div class="row"><button id="viewBtn">Sit in this seat</button><button class="pri" id="addBtn">Book</button></div>
  <button id="linkBtn" class="plain link">Copy a link to this seat</button>
 </aside>
 <div id="toast" role="status"></div>
@@ -113,6 +117,7 @@
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/controls/OrbitControls.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.147.0/examples/js/loaders/DRACOLoader.js"></script>
+<script src="post.js"></script>
 <script src="ground.js"></script>
 <script src="stadium.js"></script>
 </body>

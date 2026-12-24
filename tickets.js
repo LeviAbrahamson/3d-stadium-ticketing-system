@@ -30,7 +30,7 @@ function openMatch(id,keep){const e=EV.find(x=>x.id===id);if(!e)return;ev=e;$('#
  $('#sTitle').textContent=`${e.home} v ${e.away}`;$('#sWhen').textContent=$('#coWhen').textContent=when(e)+', the Wanderers';$('#results').innerHTML='';go('vSeats');
  if(!A)return toast('The stadium is still loading. It opens here in a moment.');
  if(!keep&&A.sel+A.ga>-2)A.deselect();
- A.setMatch(e);stock();listen()}
+ A.setMatch(e);stock();listen();if(!keep)A.openMap('ground')}
 
 /* ---------- stock ---------- */
 function stock(){const st=(live[ev.id]?.st||base).slice();orders.filter(o=>o.ev===ev.id).forEach(o=>o.s.forEach(i=>st[i]=3));A.setStock(st);
@@ -75,20 +75,26 @@ $('#find').onsubmit=e=>{e.preventDefault();if(!A)return;const v=q=>$(q).value.tr
 const dl=a=>a.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join(''),cells=(a,sp)=>a.map(([k,v])=>`<div${sp?' style="grid-column:span 2"':''}><small>${k}</small><div class="big">${esc(v)}</div></div>`).join('');
 function status(t,c){$('#cStatus').textContent=t;$('#cStatus').className='status '+c}
 function show(){$('#card').classList.remove('hide');$('#linkBtn').hidden=!!window.claude}
-function seat(i){if(!ev){const f=EV.find(e=>Date.parse(e.start)>Date.now());if(f)openMatch(f.id,true)}else if(view!=='vSeats')go('vSeats');
- const s=A.S[i],b=A.B[s.bi],mine=ev&&bk().s.includes(i);show();
+const tiles=a=>a.map(([v,k])=>`<div><b>${v}</b><small>${k}</small></div>`).join(''),chips=a=>a.filter(Boolean).map(c=>`<span>${esc(c)}</span>`).join('');
+const firstMatch=()=>{if(!ev){const f=EV.find(e=>Date.parse(e.start)>Date.now());if(f)openMatch(f.id,true)}else if(view!=='vSeats')go('vSeats')};
+function seat(i){firstMatch();const s=A.S[i],b=A.B[s.bi],mine=ev&&bk().s.includes(i);show();
  status(...(s.st===3?['Your ticket','s3']:mine?['In your basket','s3']:s.st?['Taken','s1']:s.price?['Open','s0']:['Not sold singly','s1']));
- $('#cStand').textContent=b.stand;$('#cSide').textContent=b.section;
- $('#cGrid').innerHTML=cells([['Block',b.block.replace(/^.*Suite /,'')],['Row',s.row],['Seat',s.num],['Gate',s.gate.replace('Gate ','').replace('All Gates','Any')||'–']]);
- $('#cInfo').innerHTML=dl([['Sample price',s.price?R(s.price):b.suite?'Suite, sold as a package':'None listed'],['Floor',A.TR[s.g].floor],['View',angle(s.ang)],['To the pitch','about '+Math.round(s.dist)+' m'],['Eye level','about '+Math.round(s.eye)+' m up'],['Cover',roofTxt(s)],...(s.screen?[['Sightline','A sightscreen may hide the pitch']]:[])]);
- $('#cGa').hidden=true;$('#addBtn').disabled=!mine&&(s.st!==0||!s.price);$('#addBtn').textContent=mine?'Remove':'Add to basket'}
-function area(gi,x){if(!ev){const f=EV.find(e=>Date.parse(e.start)>Date.now());if(f)openMatch(f.id,true)}else if(view!=='vSeats')go('vSeats');
- const g=A.D.ga[gi];gq=1;$('#gQty').textContent=1;show();status(g.price?'Open':'No price listed',g.price?'s0':'s1');$('#cStand').textContent=g.name;$('#cSide').textContent='Unreserved, sit anywhere in this area';
- $('#cGrid').innerHTML=cells([['Places',(g.amount+(g.extra||0)).toLocaleString('en-ZA')],['Gate',(g.gate||'–').replace('Gate ','')]],1);
- $('#cInfo').innerHTML=dl([['Sample price',g.price?R(g.price):'None listed'],['View',angle(x.ang)],['To the pitch','about '+Math.round(x.dist)+' m'],['Seating',x.grass?'Grass bank':'Terrace']]);
- $('#cGa').hidden=!g.price;$('#addBtn').disabled=!g.price;$('#addBtn').textContent='Add to basket'}
+ $('#cStand').textContent=`${b.suite?b.block:'Block '+b.block}, Row ${s.row}, Seat ${s.num}`;$('#cSide').textContent=`${b.stand} · ${A.TR[s.g].floor} · ${s.price?R(s.price)+' sample price':b.suite?'sold as a package':'no price listed'}`;
+ $('#cGrid').innerHTML=tiles([[Math.round(s.dist)+' m','to the middle of the pitch'],[Math.round(s.eye)+' m','above the field'],[Math.max(1,Math.round(s.rope))+' m','to the boundary']]);
+ $('#cInfo').innerHTML=chips([angle(s.ang),roofTxt(s),s.gate==='All Gates'?'Any gate':s.gate,s.screen&&'A sightscreen may hide the pitch']);
+ $('#cGa').hidden=true;$('#addBtn').disabled=!mine&&(s.st!==0||!s.price);$('#addBtn').textContent=mine?'Remove':s.price&&s.st===0?'Book · '+R(s.price):s.st===3?'Booked':s.st?'Taken':'Not for sale'}
+function area(gi,x){firstMatch();const g=A.D.ga[gi];gq=1;$('#gQty').textContent=1;show();status(g.price?'Open':'No price listed',g.price?'s0':'s1');$('#cStand').textContent=g.name;$('#cSide').textContent=`Unreserved, sit anywhere · ${g.price?R(g.price)+' sample price':'no price listed'}`;
+ $('#cGrid').innerHTML=tiles([[Math.round(x.dist)+' m','to the middle of the pitch'],[(g.amount+(g.extra||0)).toLocaleString('en-ZA'),'places'],[(g.gate||'–').replace('Gate ',''),'gate']]);
+ $('#cInfo').innerHTML=chips([angle(x.ang),x.grass?'Grass bank':'Terrace']);
+ $('#cGa').hidden=!g.price;$('#addBtn').disabled=!g.price;$('#addBtn').textContent=g.price?'Book · '+R(g.price):'Not for sale'}
+// picture handover and floor map, driven by stadium.js
+const KIND={placeholder:'Still picture from the 3D model',illustration:'Illustration, details are not exact',photo:'Photo'};
+function picture(p){$('#pic').hidden=!p;if(!p)return;$('#picTxt').textContent=p.on?KIND[p.kind]+(p.row?` · row ${p.row}, seat ${p.num}`:''):'Live 3D view';$('#picBtn').textContent=p.on?'Live 3D':p.near||!p.row?'Show picture':`Picture from row ${p.row}`}
+$('#picBtn').onclick=()=>A.togglePic();
+function map(f){$$('#rings button').forEach(b=>b.classList.toggle('on',b.dataset.f===f));$('#mapBtn').classList.toggle('on',!!f);$('#tip').hidden=true;if(f)$('#hint').textContent='Click a block to go there · drag to move · scroll to zoom'}
+function hover(bi){const e=$('#tip');e.hidden=bi<0;if(bi<0)return;const b=A.B[bi],q=A.S.filter(s=>s.bi===bi),o=q.filter(s=>s.st===0&&s.price);e.textContent=`${b.stand}, block ${b.block} · ${o.length?o.length+' open from '+R(Math.min(...o.map(s=>s.price))):b.suite?'hospitality suite':'nothing open'}`}
 $('#gUp').onclick=()=>$('#gQty').textContent=gq=Math.min(MAX,gq+1);$('#gDn').onclick=()=>$('#gQty').textContent=gq=Math.max(1,gq-1);
-$('#addBtn').onclick=()=>{if(A.ga>=0)return add([],A.ga,gq);const i=A.sel;if(i<0)return;bk().s.includes(i)?drop('s',i):add([i])};
+$('#addBtn').onclick=()=>{if(A.ga>=0)return add([],A.ga,gq);const i=A.sel;if(i<0)return;if(bk().s.includes(i))drop('s',i);else add([i])};
 $('#linkBtn').onclick=async()=>{const u=location.href.split('#')[0]+'#'+ev.id+(A.ga>=0?'-a'+A.ga:'-s'+A.sel);try{await navigator.clipboard.writeText(u);toast('Link copied. It opens this exact spot.')}catch(e){toast(u)}};
 
 /* ---------- basket ---------- */
@@ -125,5 +131,5 @@ $('#orders').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.da
 function fromHash(){const m=location.hash.slice(1).match(/^([a-z0-9]+)(?:-([sa])(\d+))?$/);if(!m||!EV.some(e=>e.id===m[1]))return;openMatch(m[1]);if(!A||!m[2])return;const k=+m[3];if(m[2]==='s'&&A.S[k])A.select(k,true);if(m[2]==='a'&&A.D.ga[k])A.selectGA(k,true)}
 addEventListener('hashchange',fromHash);
 const loaded=fetch('events.json').then(r=>r.json()).then(d=>{EV=d;drawMatches();const ids=new Set(d.map(e=>e.id));orders=orders.filter(o=>ids.has(o.ev));bar()}).catch(()=>{$('#matches').innerHTML='<p>The match list did not load. Reload the page to try again.</p>'});
-return{seat,area,stand,floor,ready(api){A=api;base=A.S.map(s=>s.st);loaded.then(()=>{if(ev)openMatch(ev.id);else if(EV[0])A.setMatch(EV[0]);if(view==='vTickets')drawOrders();fromHash()})}};
+return{seat,area,stand,floor,picture,map,hover,ready(api){A=api;base=A.S.map(s=>s.st);loaded.then(()=>{if(ev)openMatch(ev.id);else if(EV[0])A.setMatch(EV[0]);if(view==='vTickets')drawOrders();fromHash()})}};
 })();

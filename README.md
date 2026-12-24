@@ -14,6 +14,10 @@ A concept 3D ticketing website, using the DP World Wanderers Stadium (Johannesbu
 - Basket with a 10 minute timer, demo checkout, QR tickets, order cancelling and links to a seat (`#m8-s12345`).
 - Baskets and orders are kept in the visitor's own browser. A real shop needs a server for stock, payment and tickets.
 
+## Pictures of the view
+
+After the camera lands in a seat it fades to the picture for that block in `views/`, if the seat is within 7 m of where the picture was taken. The current ones are stills from the 3D model. To replace one, put the new file in `views/` and edit its entry in `views/index.json`: `file`, `kind` (`photo`, `illustration` or `placeholder`, which sets the label visitors see), `seat` (its index in `stadium.json`), `yaw` and `pitch` (direction of the middle of the picture, in radians) and `hfov` (its width in degrees). Flat pictures work, 360 degree photos need cropping to a flat view first.
+
 ## Files
 
 | Path | What it is |
@@ -22,6 +26,8 @@ A concept 3D ticketing website, using the DP World Wanderers Stadium (Johannesbu
 | `ground.js` | Builds the stands, roofs, grass bank and neighbourhood. |
 | `stadium.js` | Seats, crowd, field, camera, floors and lighting (Three.js r147 from a CDN). |
 | `tickets.js` | The shop: matches, finder, basket, checkout, tickets. |
+| `post.js` | Glow, film tone, vignette and the cross-fade to a finished picture. |
+| `views/` | One picture per block, and `index.json` describing them. |
 | `events.json` | The matches on sale. |
 | `props.glb` | Tree and car models. |
 | `tools/georeference.py`, `tools/plan.json` | Moves the published plan onto the real ground and writes `stadium.json`. |

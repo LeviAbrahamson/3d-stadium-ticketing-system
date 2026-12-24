@@ -2,7 +2,7 @@
 // Shapes follow the real ground as seen in satellite and 3D views; every surface is swept around the edge of the field.
 // Axes: x east, z south, y up. Bearings are clockwise from north.
 window.buildGround=(D,scene,X)=>{                       // X: textures and helpers from stadium.js
-const DEG=Math.PI/180,{tex,speck,concreteTex,rnd,pick,aniso}=X;
+const DEG=Math.PI/180,{tex,speck,concreteTex,rnd,pick,aniso,roughN,grassN,grainy}=X;
 /* ---------- the edge of the field ---------- */
 const E=D.edge,WE=D.west;
 function R(b){b=((b%360)+360)%360;for(let i=0;i<E.length;i++){const a=E[i],c=E[(i+1)%E.length],c0=c[0]+(i===E.length-1?360:0);if(b>=a[0]&&b<=c0){let t=(b-a[0])/(c0-a[0]);t=t*t*(3-2*t);return a[1]+(c[1]-a[1])*t}}return E[0][1]}
@@ -24,7 +24,8 @@ const M={concrete:std({color:0xbdb8ad,map:concreteTex}),deck:std({color:0xa6a298
  facade:std({color:0xffffff,map:winDay,emissive:0xffffff,emissiveMap:winLit,emissiveIntensity:0,roughness:.35,metalness:.3}),
  room:std({color:0x3a4146,emissive:0xffc98a,emissiveIntensity:0}),
  flats:std({color:0xcfc9bd,map:winDay,emissive:0xffffff,emissiveMap:winLit,emissiveIntensity:0,roughness:.7}),tile:std({color:0xb5613c}),water:std({color:0x274a45,roughness:.08,metalness:.4}),sand:std({color:0xe0cf9e})};
-for(const k of['slate','vault','vaultIn'])M[k].side=THREE.DoubleSide;
+for(const[k,s]of[['concrete',.5],['deck',.6],['under',.5],['floor',.3],['white',.22],['brick',.5],['road',.6],['slate',.35],['vault',.25]]){M[k].normalMap=roughN;M[k].normalScale=new THREE.Vector2(s,s)}
+M.lawn.normalMap=grassN;for(const k of['concrete','deck','under','road','lawn'])grainy(M[k],k==='lawn'?4:1.7);M.vaultIn.emissive=new THREE.Color(0xdfe9ff);M.vaultIn.emissiveIntensity=0;
 /* ---------- geometry collector: one mesh per material and group ---------- */
 const groups=new Map();
 function G(id){if(!groups.has(id)){const o=new THREE.Group();o.name=id;scene.add(o);groups.set(id,{o,b:new Map()})}const g=groups.get(id);
