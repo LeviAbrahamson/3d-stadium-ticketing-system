@@ -1,0 +1,9 @@
+[
+{"id":"m8","comp":"SA20 · Match 8","home":"Joburg Super Kings","away":"Sunrisers Eastern Cape","h":"JSK","a":"SEC","start":"2027-01-23T17:30:00+02:00","kit":"#f26522"},
+{"id":"m15","comp":"SA20 · Match 15","home":"Joburg Super Kings","away":"Durban's Super Giants","h":"JSK","a":"DSG","start":"2027-01-30T17:30:00+02:00","kit":"#1f5fae"},
+{"id":"m18","comp":"SA20 · Match 18","home":"Joburg Super Kings","away":"Paarl Royals","h":"JSK","a":"PR","start":"2027-02-03T17:30:00+02:00","kit":"#e0428a"},
+{"id":"m23","comp":"SA20 · Match 23","home":"Joburg Super Kings","away":"Pretoria Capitals","h":"JSK","a":"PC","start":"2027-02-07T15:30:00+02:00","kit":"#2a4fb5"},
+{"id":"m25","comp":"SA20 · Match 25","home":"Joburg Super Kings","away":"MI Cape Town","h":"JSK","a":"MICT","start":"2027-02-10T17:30:00+02:00","kit":"#1b6fc4"},
+{"id":"elim","comp":"SA20 · Eliminator","home":"3rd place","away":"4th place","h":"3RD","a":"4TH","start":"2027-02-17T17:30:00+02:00","kit":"#d9dde2"},
+{"id":"q2","comp":"SA20 · Qualifier 2","home":"Eliminator winner","away":"Qualifier 1 loser","h":"ELIM W","a":"Q1 L","start":"2027-02-19T17:30:00+02:00","kit":"#d9dde2"}
+]

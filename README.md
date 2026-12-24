@@ -1,40 +1,34 @@
-# 3D stadium ticketing system
+# Sightline: 3D stadium tickets
 
-A browser-based 3D seat finder, using the DP World Wanderers Stadium (Johannesburg) as the example. Orbit the whole ground, click any of its 23,673 seats to see the stand, block, row, seat, gate and price, then fly into that seat to see the view from it.
+A concept 3D ticketing website, using the DP World Wanderers Stadium (Johannesburg) as the example. Pick an upcoming match, see the view from any of the ground's 34,000 places in 3D, then go through basket, checkout and QR tickets.
 
-Seat positions come from the public seating plan of the South Africa v England Test (Day 1) on tickets.cricket.co.za. This is a concept demo, not an official ticketing site.
+**What is real and what is a sample.** Blocks, rows, seat numbers, gates and capacities come from the public seating plan on tickets.cricket.co.za. That plan is only a schematic, so `tools/georeference.py` moves every seat to its place in the real ground, using an outline, stand extents and tier order measured by eye from Google Maps satellite and Google Earth 3D views. No Google imagery is included. Heights are estimates scaled against the 65 m floodlight masts. The matches in `events.json` are real SA20 2027 fixtures. Prices and sold seats are samples from the 17 December 2026 Test. No payment is taken and tickets are not valid for entry.
+
+**34,000 places.** 23,673 numbered seats and 6,609 unreserved places are on the published plan. The other 3,718, up to the ground's quoted capacity, are extra places on the Western Grass Embankment, where the area is large enough to hold them. They are not on sale.
 
 ## Features
 
-- Full 360° view of the stadium, modelled in Blender: stepped concrete stands, glazed hospitality suites, sheeted roofs on steel trusses, floodlight masts, the field and pitch, plus trees, cars and the surrounding grounds. Ambient shading is baked in Cycles, with day and night lighting in the browser.
-- Every seat from the published plan is drawn as its own chair. Sold seats are filled with crowd.
-- Click a seat or a grass/terrace area for its details, or jump to a seat by block, row and seat number.
-- Seat view: look around from any seat, step between seats and rows with the arrow keys, and press **H** (or **Hide panels**) to hide the interface for a clear view.
-- Live availability: the page listens to a database document (`live/availability`) and updates seat colours, crowd, counts and the basket when it changes.
+- Match list, best-seats-together finder (view, price, roof), stand map and seat number lookup.
+- Pick a floor and the roof and every floor above lift away.
+- First-person view from any seat, with price, distance, eye level and cover for that exact seat. Seats whose view of the pitch may be hidden by a sightscreen are flagged and left out of the finder.
+- Basket with a 10 minute timer, demo checkout, QR tickets, order cancelling and links to a seat (`#m8-s12345`).
+- Baskets and orders are kept in the visitor's own browser. A real shop needs a server for stock, payment and tickets.
 
 ## Files
 
 | Path | What it is |
 | --- | --- |
-| `index.html` | The whole app (Three.js r147 from a CDN). |
+| `index.html`, `style.css` | Page and styling. |
+| `ground.js` | Builds the stands, roofs, grass bank and neighbourhood. |
+| `stadium.js` | Seats, crowd, field, camera, floors and lighting (Three.js r147 from a CDN). |
+| `tickets.js` | The shop: matches, finder, basket, checkout, tickets. |
+| `events.json` | The matches on sale. |
+| `props.glb` | Tree and car models. |
+| `tools/georeference.py`, `tools/plan.json` | Moves the published plan onto the real ground and writes `stadium.json`. |
+| `seat_roof.bin` | One byte per seat: 1 if the modelled roof is directly overhead. |
 | `stadium.json` | Seats, rows, blocks, stand outlines, grass/terrace areas, gates and prices. |
-| `stadium_env.glb` | The Blender-built stadium and surroundings (Draco-compressed glTF with baked ambient occlusion). |
-| `seat_ao.bin` | One byte per seat: how much open sky it sees, used to shade chairs and crowd under roofs. |
-| `facade_lit.jpg`, `exterior_lit.jpg` | Lit-window textures for the buildings and stand exteriors at night. |
-| `tools/blender/` | Scripts that generate the textures, build the model in Blender and compress it. |
+| `tools/blender/`, `tools/build_stadium_json.py` | Scripts for the earlier Blender model. No longer used by the site. |
 | `updater/fetch_availability.py` | Fetches current seat status and prints the compact availability payload (2 bits per seat, base64). Pass saved `map.json` and `status.json` paths to build it offline. |
-| `tools/build_stadium_json.py` | Rebuilds `stadium.json` from saved seat map data. |
-
-## Rebuilding the 3D model
-
-The model is generated from `stadium.json`, so seats and structures always line up.
-
-```bash
-python3 -m pip install bpy numpy pillow
-tools/blender/build.sh
-```
-
-`build.sh` makes the textures (`textures.py`), builds and bakes the stadium in Blender (`build_stadium.py`), then welds and Draco-compresses it with glTF-Transform. It writes `stadium_env.glb`, `seat_ao.bin` and `facade_lit.jpg` into the repository root. Add `--quick` to bake at quarter resolution, or `--render` to also save a Cycles preview render. A full build takes about 10–15 minutes on 4 CPU cores.
 
 ## Running locally
 
@@ -42,4 +36,4 @@ tools/blender/build.sh
 python3 -m http.server 8765
 ```
 
-Then open http://localhost:8765/index.html. Outside the Claude artifact runtime the live-availability listener is skipped and the page shows the availability snapshot stored in `stadium.json`.
+Then open http://localhost:8765/index.html.
