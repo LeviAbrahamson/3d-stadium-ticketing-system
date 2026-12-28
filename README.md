@@ -14,6 +14,12 @@ A concept 3D ticketing website, using the DP World Wanderers Stadium (Johannesbu
 - Basket with a 10 minute timer, demo checkout, QR tickets, order cancelling and links to a seat (`#m8-s12345`).
 - Baskets and orders are kept in the visitor's own browser. A real shop needs a server for stock, payment and tickets.
 
+## Walk in, and the film
+
+*Walk in* takes you past food trucks, through Gate 2, along the hallway and the bar, and up the tunnel to a seat. `hall.js` draws it from `walk/`: the room shapes, and one picture per room in which paint and light are already combined (path traced in Blender), so it runs on basic laptops. `walk/film.mp4` is a 15 second one-take film of the same rooms. The trucks and bars around the ground come from the same models.
+
+**The hallway, bar, trucks, menus and prices are our own design**, not the real inside of the stadium. The scripts are in `tools/film/`: `scene.py` builds the rooms, `bake.py` stores the light, `cam.py` is the camera move, `film.py` renders (film, haze and motion reference), `comp.py` finishes the picture, and `web.py`, `extras.py`, `pack_web.py` make the files for the site.
+
 ## Find your way
 
 Walking routes from a seat, a ticket or a gate to the nearest toilets, bar, food, shop, gate or another seat, drawn in the stadium with step-by-step directions. `nav.js` builds the paths from the seating plan: along the row, up the aisle, along the back of the floor, down the stairs and round the path behind the stands. The stairs and paths are estimates.

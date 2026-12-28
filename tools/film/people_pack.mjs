@@ -1,0 +1,8 @@
+import {MeshoptSimplifier as MS} from '/home/claude/t/node_modules/meshoptimizer/index.js';import fs from 'fs';await MS.ready;MS.useExperimentalFeatures=true;
+const H=JSON.parse(fs.readFileSync('pp.json')),B=fs.readFileSync('pp.bin'),ab=B.buffer.slice(B.byteOffset,B.byteOffset+B.length),F=([o,n])=>new Float32Array(ab.slice(o,o+n*4)),U=([o,n])=>new Uint32Array(ab.slice(o,o+n*4));
+const out=[],hd={};let off=0;const put=a=>{const b=Buffer.from(a.buffer,a.byteOffset,a.byteLength),r=[off,a.length];out.push(b);off+=b.length;const pad=(4-off%4)%4;if(pad){out.push(Buffer.alloc(pad));off+=pad}return r};
+for(const c in H){const h=H[c],p=F(h.poses.w04.p),n=F(h.poses.w04.n),u=F(h.u),t=F(h.t),i=U(h.i),N=p.length/3,at=new Float32Array(N*6);for(let k=0;k<N;k++)at.set([n[k*3],n[k*3+1],n[k*3+2],u[k*2],u[k*2+1],t[k]],k*6);
+ const[r]=MS.simplifyWithAttributes(i,p,3,at,6,[.3,.3,.3,1.2,1.2,1],null,3300*3,.08,['Prune']);const m=new Map(),ix=new Uint16Array(r.length);r.forEach((v,k)=>{if(!m.has(v))m.set(v,m.size);ix[k]=m.get(v)});const V=[...m.keys()];
+ const o=hd[c]={i:put(ix),u:put(new Uint16Array(V.flatMap(v=>[u[v*2]*65535,u[v*2+1]*65535]))),t:put(new Uint8Array(V.map(v=>t[v]*255))),poses:{}};for(const q in h.poses){const P=F(h.poses[q].p),M=F(h.poses[q].n);o.poses[q]={p:put(new Int16Array(V.flatMap(v=>[0,1,2].map(j=>Math.round(P[v*3+j]*16000))))),n:put(new Int8Array(V.flatMap(v=>[0,1,2].map(j=>Math.round(M[v*3+j]*127)))))}}
+ console.log(c,r.length/3,V.length)}
+const j=Buffer.from(JSON.stringify(hd)),jl=Buffer.alloc(4);const jp=Buffer.concat([j,Buffer.alloc((4-(j.length)%4)%4,32)]);jl.writeUInt32LE(jp.length);fs.writeFileSync('people.bin',Buffer.concat([jl,jp,...out]));console.log(off);

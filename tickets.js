@@ -129,11 +129,12 @@ function drawOrders(){if(!A)return $('#orders').innerHTML='<p class="mute">Your 
 $('#orders').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to cancel';return}orders=orders.filter(o=>o.ref!==b.dataset.c);store.set('orders',orders);if(ev)stock();drawOrders();bar();return}
  openMatch(b.dataset.o);if(b.dataset.w){A.NAV.close(true);b.dataset.i?A.select(+b.dataset.i):A.selectGA(+b.dataset.g);return A.NAV.toMine()}if(b.dataset.i){A.select(+b.dataset.i);A.enterSeat(+b.dataset.i)}else{A.selectGA(+b.dataset.g);$('#viewBtn').click()}};
 
+$('#filmBtn').onclick=()=>{$('#film').showModal();$('#filmV').play().catch(()=>{})};$('#filmX').onclick=()=>$('#film').close();$('#film').addEventListener('close',()=>$('#filmV').pause());
 /* ---------- start ---------- */
 function fromHash(){const m=location.hash.slice(1).match(/^([a-z0-9]+)(?:-([sa])(\d+))?$/);if(!m||!EV.some(e=>e.id===m[1]))return;openMatch(m[1]);if(!A||!m[2])return;const k=+m[3];if(m[2]==='s'&&A.S[k])A.select(k,true);if(m[2]==='a'&&A.D.ga[k])A.selectGA(k,true)}
 addEventListener('hashchange',fromHash);
 const loaded=fetch('events.json').then(r=>r.json()).then(d=>{EV=d;drawMatches();const ids=new Set(d.map(e=>e.id));orders=orders.filter(o=>ids.has(o.ev));bar()}).catch(()=>{$('#matches').innerHTML='<p>The match list did not load. Reload the page to try again.</p>'});
 // tickets already bought, for the way finder: this match first
 const mine=()=>orders.slice().sort((a,b)=>(b.ev===ev?.id)-(a.ev===ev?.id)).flatMap(o=>[...o.s.map(i=>({i})),...Object.keys(o.g).map(g=>({g:+g}))]).slice(0,10);
-return{findSeat,mine,seat,area,stand,floor,picture,map,hover,ready(api){A=api;base=A.S.map(s=>s.st);loaded.then(()=>{if(ev)openMatch(ev.id);else if(EV[0])A.setMatch(EV[0]);if(view==='vTickets')drawOrders();fromHash()})}};
+return{toast,findSeat,mine,seat,area,stand,floor,picture,map,hover,ready(api){A=api;base=A.S.map(s=>s.st);loaded.then(()=>{if(ev)openMatch(ev.id);else if(EV[0])A.setMatch(EV[0]);if(view==='vTickets')drawOrders();fromHash()})}};
 })();

@@ -20,6 +20,7 @@
  <section id="vMatches">
   <h1>Sit in your seat before you buy it</h1>
   <p class="mute">Upcoming SA20 matches at the Wanderers, Johannesburg. Choose one, then try the view from any of the ground's 34,000 places in 3D.</p>
+  <div class="row intro"><button class="pri" id="hallHome">Walk in through Gate 2</button><button id="filmBtn">Watch the film</button></div>
   <div id="matches"></div>
  </section>
 
@@ -79,6 +80,7 @@
  <div id="labels"></div>
  <div id="tools" class="float">
   <button id="navBtn" title="Walking routes to toilets, bars, food, gates and seats">Find your way</button>
+  <button id="hallBtn" title="Walk past the food trucks, through the hallway and out to the pitch">Walk in</button>
   <button id="mapBtn" title="See every block from above">Seat map</button>
   <button id="moreBtn" aria-expanded="false" aria-controls="more">View options</button>
  </div>
@@ -102,13 +104,22 @@
   <button id="exitBtn">Exit view</button>
  </div>
  <div id="blink"><span></span></div>
- <div id="fpTop" hidden><b id="fpNow"></b><span id="fpLeft"></span></div>
- <div id="fpBar" class="float" hidden>
+ <div id="fpTop" class="fpTop" hidden><b id="fpNow"></b><span id="fpLeft"></span></div>
+ <div id="fpBar" class="float fpBar" hidden>
   <button id="fpBack" aria-label="Walk back" title="Walk back (↓ or S)">▼<span> Back</span></button>
   <button id="fpPlay" class="pri" title="Pause or go on (space)">Pause</button>
   <button id="fpGo" aria-label="Walk forward" title="Walk forward (↑ or W)">▲<span> Forward</span></button>
   <button id="fpSpeed" title="Walking speed">Speed ×2</button>
   <button id="fpEnd">End walk</button>
+ </div>
+ <div id="hwTop" class="fpTop" hidden><b id="hwNow"></b><span id="hwLeft"></span></div>
+ <div id="hwBar" class="float fpBar" hidden>
+  <button id="hwBack" aria-label="Walk back" title="Walk back (↓ or S)">▼<span> Back</span></button>
+  <button id="hwPlay" class="pri" title="Pause or go on (space)">Pause</button>
+  <button id="hwGo" aria-label="Walk forward" title="Walk forward (↑ or W)">▲<span> Forward</span></button>
+  <button id="hwSpeed" title="Walking speed">Speed ×2</button>
+  <button id="hwSkip" title="Go straight to the seat">To the seat</button>
+  <button id="hwEnd">Leave</button>
  </div>
  <div id="hint">Drag to turn · scroll to zoom · click any seat</div>
 </div>
@@ -134,6 +145,7 @@
  <div id="nList"></div>
  <div id="nRoute" hidden><p id="nSum"></p><div class="row"><button class="pri" id="nFirst">Walk it yourself</button><button id="nWalk">From above</button></div><ol id="nSteps"></ol><p id="nNote" class="mute"></p></div>
 </aside>
+<dialog id="film" aria-label="Film"><video id="filmV" controls playsinline preload="none" src="walk/film.mp4" poster="walk/film.webp"></video><div><p class="mute">Computer-made film. The hallway, bar and food trucks are our own design, not the real inside of the stadium.</p><button id="filmX">Close</button></div></dialog>
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -146,6 +158,7 @@
 <script src="ground.js"></script>
 <script src="life.js"></script>
 <script src="nav.js"></script>
+<script src="hall.js"></script>
 <script src="stadium.js"></script>
 </body>
 </html>
