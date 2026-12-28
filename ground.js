@@ -114,6 +114,8 @@ const PONDS=[[-110,-127,32,13,-.1],[-33,-140,15,9,-.2],[-250,-40,24,11,.6],[-330
 [[-190,-90,9,5],[-150,-190,7,5],[-60,-205,9,4],[40,-250,8,5],[120,-230,10,5],[-260,-150,8,4],[-20,-330,10,5]].forEach(p=>flat(M.sand,ov(...p,.4),.05));
 const HOUSES=[[95,-69,16,74,20,-3],[155,-35,113,14,20,8],[209,-69,12,42,20,-3],[97,25,15,52,18,8],[123,66,15,44,18,-42],[181,62,84,14,18,12],[32,196,96,54,13,16],[-82,225,58,52,12,16],[168,176,96,15,14,8],[112,158,14,66,16,12],[214,152,14,70,16,-16],[-96,115,14,38,6,8],[-26,136,40,22,4,16],[330,30,70,18,8,14],[330,-60,24,60,9,0],[-10,290,80,26,14,10],[120,265,90,20,14,12],[-170,300,70,30,12,16]];
 const hs=G('land:b');HOUSES.forEach(([x,z,w,d,h,a])=>hs.box(M.flats,x,z,w,d,0,h,a*DEG,M.concrete));
+// balcony slabs and a roof edge give the flats real depth
+HOUSES.forEach(([x,z,w,d,h,a])=>{if(h<9)return;for(let y=3.5;y<h-1;y+=3.5)hs.box(M.white,x,z,w+1.5,d+1.5,y-.14,y+.14,a*DEG);hs.box(M.white,x,z,w+.7,d+.7,h-.2,h+.7,a*DEG,M.concrete)});
 {const oval=ov(32,196,40,22,-.28);for(let i=0;i<oval.length;i++){const a=oval[i],b=oval[(i+1)%oval.length];hs.tri(M.sand,[a[0],13.5,a[1]],[b[0],13.5,b[1]],[32,14.6,196])}}
 const roadNear=(x,z)=>ROADS.some(([a,b,c,d,w])=>[[a,b],[b,c],[c,d]].some(([p,q])=>{const L2=(q[0]-p[0])**2+(q[1]-p[1])**2,t=Math.max(0,Math.min(1,((x-p[0])*(q[0]-p[0])+(z-p[1])*(q[1]-p[1]))/L2));return Math.hypot(x-p[0]-t*(q[0]-p[0]),z-p[1]-t*(q[1]-p[1]))<w+4}));
 const homes=[];for(let i=0;i<900&&homes.length<330;i++){const x=(rnd()-.35)*1500,z=(rnd()-.42)*1500;if(Math.hypot(x,z)<270||(z<-60&&z>-560&&x<260)||(x<-120&&z<200)||roadNear(x,z)||HOUSES.some(h=>Math.hypot(x-h[0],z-h[1])<60))continue;homes.push([x,z]);hs.box(M.white,x,z,12+rnd()*10,9+rnd()*6,0,4+rnd()*3,rnd()*3,rnd()<.6?M.tile:M.slate)}
@@ -123,4 +125,4 @@ function treeSpots(n){const out=[];const ok=(x,z)=>{const r=Math.hypot(x,z),b=be
  while(out.length<n){const a=rnd()*6.283,r=110+Math.pow(rnd(),.9)*190,x=Math.cos(a)*r,z=Math.sin(a)*r;const golf=z<0&&z>-560&&x<230;if(golf&&Math.sin(x*.021+z*.034)+Math.sin(z*.05)*.5<.35)continue;if(ok(x,z))out.push([x,z,.9])}return out}
 function farTrees(n){const out=[];while(out.length<n){const a=rnd()*6.283,r=250+Math.pow(rnd(),.8)*1500,x=Math.cos(a)*r,z=Math.sin(a)*r,golf=z<0&&z>-620&&x<230;if(golf?Math.sin(x*.021+z*.034)+Math.sin(z*.05)*.5<.45:rnd()<.12)continue;if(!roadNear(x,z)&&!HOUSES.some(h=>Math.hypot(x-h[0],z-h[1])<Math.max(h[2],h[3])*.6+5)&&!PONDS.some(p=>Math.hypot((x-p[0])/(p[2]+6),(z-p[1])/(p[3]+6))<1)&&!(x>-240&&x<-112&&z>45&&z<182))out.push([x,z])}return out}
 finish();
-return{R,W,at,west,bearing,M,groups,BACK,gaMeshes,treeSpots,farTrees,roadNear}};
+return{R,W,at,west,bearing,M,groups,BACK,gaMeshes,treeSpots,farTrees,roadNear,ROADS,HOUSES}};
