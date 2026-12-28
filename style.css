@@ -43,7 +43,7 @@ body.has #dock{bottom:76px}
 .stand{display:flex;align-items:center;gap:12px;width:100%;margin-top:4px;padding:8px;border:0;background:none;text-align:left}
 .stand i{width:12px;height:32px;border-radius:3px;flex:none}.stand b{display:block;font-weight:600;line-height:1.3}
 .stand small{font-size:14px;color:var(--mute);font-weight:400}.stand span{margin-left:auto;flex:none;font-size:14px}
-#find{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:6px}
+.trio{display:grid;grid-template-columns:repeat(3,1fr) auto;gap:6px}
 .stack{display:block;margin-top:14px;font-weight:500}.stack input{margin-top:4px}
 .item{padding:14px 0;border-bottom:1px solid var(--line)}
 .item .h{display:flex;justify-content:space-between;gap:12px;font-weight:600}
@@ -86,9 +86,23 @@ body.seat #floors,body.seat #tools{display:none}
 .tiles b{display:block;font:600 25px/1.15 "Barlow Condensed","Arial Narrow",sans-serif}.tiles small{display:block;font-size:13px;line-height:1.3;color:var(--mute)}
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}.chips span{padding:3px 10px;border-radius:99px;font-size:13px;background:var(--soft)}
 #card .row button{min-height:50px;border-radius:99px}#cGa{margin-bottom:12px}.link{width:100%;margin-top:2px;color:var(--mute)}
+
+#nav{position:fixed;z-index:5;right:14px;top:calc(var(--head) + 14px);width:372px;max-height:calc(100% - var(--head) - 28px);display:flex;flex-direction:column;overflow:auto;padding:14px 18px 16px;border-radius:20px;background:rgba(12,21,18,.95);transition:opacity .3s}
+body.nav #floors,body.nav #tools,body.nav #rings{display:none}body.nav #card,body.nav #hint{opacity:0;visibility:hidden}
+#nav .top{display:flex;justify-content:space-between;align-items:center}#nav h2{margin:0;font-size:28px}
+.from{display:grid;grid-template-columns:52px 1fr;align-items:center;margin-top:6px}.tapt{margin:4px 0 0 52px;font-size:13px}
+#nCats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:14px 0 4px}#nCats button{display:grid;justify-items:center;gap:2px;padding:8px 4px;font-size:14px;border-color:transparent}
+#nav svg{width:22px;height:22px;fill:currentColor;display:block}#navSeat{margin-top:8px}#nMsg:empty{display:none}
+#nList{display:grid;gap:2px;margin-top:8px}#nList button{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:10px;padding:6px 10px;border:0;background:none;text-align:left}#nList button:hover{background:var(--soft)}#nList button.on{background:var(--soft);color:inherit}
+#nList span{color:var(--gold)}#nList b{display:block;font-weight:600;line-height:1.3}#nList small{display:block;font-size:13px;color:var(--mute);line-height:1.3}#nList em{font-style:normal;font-size:14px;white-space:nowrap}
+#nRoute{margin-top:10px;padding-top:12px;border-top:1px solid var(--line)}#nSum{margin:0 0 10px}#nSum b{display:block;font:700 28px/1.1 "Barlow Condensed","Arial Narrow",sans-serif}#nSum span{color:var(--mute);font-size:15px}
+#nSteps{margin:12px 0 0;padding:0;list-style:none;counter-reset:s}#nSteps li{counter-increment:s;position:relative;padding:5px 8px 5px 36px;border-radius:8px;font-size:15px;line-height:1.4;transition:background .2s}#nSteps li:before{content:counter(s);position:absolute;left:6px;top:6px;width:20px;height:20px;border-radius:50%;background:var(--soft);font-size:12px;font-weight:600;line-height:20px;text-align:center}#nSteps li.now{background:var(--soft)}#nSteps li.now:before{background:var(--gold);color:#0c1512}
+#nNote{margin-top:12px;font-size:13px}#nNote b{color:var(--gold);font-weight:600}
+.pin{position:absolute;left:0;top:0;display:flex;align-items:center;gap:5px;min-height:30px;height:30px;padding:0 6px;border:2px solid #0c1512;border-radius:99px;background:var(--ink);color:#0c1512;pointer-events:auto;font-size:13px;will-change:transform;box-shadow:0 2px 8px rgba(0,0,0,.5)}.pin b{font-weight:600;padding-right:3px;white-space:nowrap}.pin svg{width:18px;height:18px;fill:currentColor;display:block}.pin:hover{background:#fff}.pin.goal{height:40px;padding:0 10px;background:var(--gold);z-index:2}.pin.goal svg{width:22px;height:22px}.pin.start{z-index:2}.pin.start b{padding:0 4px}
+#wayBtn{margin-top:14px}
 #toast{position:fixed;left:50%;top:76px;z-index:9;max-width:calc(100% - 28px);padding:12px 18px;border-radius:99px;background:var(--ink);color:#0c1512;font-weight:500;transform:translateX(-50%);opacity:0;pointer-events:none;transition:opacity .25s}#toast.show{opacity:1}
 #showUi{display:none;position:fixed;right:14px;bottom:14px;z-index:7}
-body.clean header,body.clean #dock,body.clean #bar,body.clean #card,body.clean .float,body.clean #hint,body.clean #labels{display:none}
+body.clean header,body.clean #dock,body.clean #bar,body.clean #card,body.clean #nav,body.clean .float,body.clean #hint,body.clean #labels{display:none}
 body.clean #app{inset:0}body.clean #showUi{display:block}
 
 @media(max-width:900px){
@@ -99,7 +113,10 @@ body.clean #app{inset:0}body.clean #showUi{display:block}
  #rings{top:64px}#rings button{padding:0 13px;font-size:14px;min-height:40px}#tip{display:none}
  #hint{display:none}#floors{left:8px;right:8px;top:66px;flex-direction:row;overflow-x:auto}#floors span{display:none}#floors button{flex:none;font-size:14px}.lbl{font-size:12px;padding:2px 7px}
  #card{left:0;right:0;bottom:0;width:auto;max-width:none;max-height:62%;border-radius:22px 22px 0 0}body.has #card{bottom:76px}#card h2{font-size:27px}.tiles{gap:6px}.tiles div{padding:8px 10px}
+ #nav{left:0;right:0;top:auto;bottom:0;width:auto;max-height:calc(48% - 8px);padding:10px 16px 14px;border-radius:22px 22px 0 0}.tapt{display:none}#nCats{grid-template-columns:repeat(6,1fr);gap:4px;margin:8px 0 0}#nCats button{font-size:12px;padding:6px 0}body.nav #dock,body.nav #bar{visibility:hidden}body.walking #nav .from,body.walking #nCats,body.walking #nList,body.walking #nSum,body.walking #nNote{display:none}
  body.seat #app{height:auto;bottom:0}body.seat #dock,body.seat #bar{display:none}body.seat #card{bottom:0}body.seat #card .link,body.seat #card .chips{display:none}
  #seatnav{max-width:none;left:8px;right:8px;top:8px;bottom:auto;flex-wrap:nowrap;overflow-x:auto}#seatnav button{flex:none;padding:0 10px;font-size:14px}#pic{left:8px;top:64px}
 }
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
+
+.fps{position:absolute;right:14px;top:14px;z-index:6;padding:4px 10px;border-radius:8px;background:#000;font-size:13px}

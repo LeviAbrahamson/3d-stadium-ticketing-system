@@ -14,9 +14,15 @@ A concept 3D ticketing website, using the DP World Wanderers Stadium (Johannesbu
 - Basket with a 10 minute timer, demo checkout, QR tickets, order cancelling and links to a seat (`#m8-s12345`).
 - Baskets and orders are kept in the visitor's own browser. A real shop needs a server for stock, payment and tickets.
 
+## Find your way
+
+Walking routes from a seat, a ticket or a gate to the nearest toilets, bar, food, shop, gate or another seat, drawn in the stadium with step-by-step directions. `nav.js` builds the paths from the seating plan: along the row, up the aisle, along the back of the floor, down the stairs and round the path behind the stands. The stairs and paths are estimates.
+
+**Toilet, bar and food positions are samples.** The stadium does not publish them. Replace the entries in `facilities.json` with the real ones and set `status` to `confirmed`; the "Sample position" note then disappears for that place. Step-free routes and first aid are left out until the stadium's own plan is available.
+
 ## Pictures of the view
 
-After the camera lands in a seat it fades to the picture for that block in `views/`, if the seat is within 7 m of where the picture was taken. The current ones are stills from the 3D model. To replace one, put the new file in `views/` and edit its entry in `views/index.json`: `file`, `kind` (`photo`, `illustration` or `placeholder`, which sets the label visitors see), `seat` (its index in `stadium.json`), `yaw` and `pitch` (direction of the middle of the picture, in radians) and `hfov` (its width in degrees). Flat pictures work, 360 degree photos need cropping to a flat view first.
+The seat view is live 3D. To show a real photo for a block instead, put it in `views/` and add an entry to `views/index.json`: `{"K": {"file": "k.jpg", "seat": 1234, "yaw": 0.1, "pitch": -0.1, "hfov": 90, "kind": "photo"}}`. After landing within 7 m of that seat, the camera fades to it. Use only photos you have the right to use.
 
 ## Files
 
@@ -26,10 +32,13 @@ After the camera lands in a seat it fades to the picture for that block in `view
 | `ground.js` | Builds the stands, roofs, grass bank and neighbourhood. |
 | `stadium.js` | Seats, crowd, field, camera, floors and lighting (Three.js r147 from a CDN). |
 | `tickets.js` | The shop: matches, finder, basket, checkout, tickets. |
-| `post.js` | Glow, film tone, vignette and the cross-fade to a finished picture. |
-| `views/` | One picture per block, and `index.json` describing them. |
+| `life.js` | The people, players and trees. |
+| `people.glb`, `tex/` | People made with MakeHuman, whose assets are CC0. |
+| `nav.js`, `facilities.json` | The way finder and the places it knows. |
+| `post.js` | Contact shadows, depth of field, glow, film tone and the cross-fade to a photo. |
+| `views/index.json` | Photos of the view, if you add any. |
 | `events.json` | The matches on sale. |
-| `props.glb` | Tree and car models. |
+| `props.glb` | Car model. |
 | `tools/georeference.py`, `tools/plan.json` | Moves the published plan onto the real ground and writes `stadium.json`. |
 | `seat_roof.bin` | One byte per seat: 1 if the modelled roof is directly overhead. |
 | `stadium.json` | Seats, rows, blocks, stand outlines, grass/terrace areas, gates and prices. |
@@ -43,3 +52,6 @@ python3 -m http.server 8765
 ```
 
 Then open http://localhost:8765/index.html.
+
+
+Press P in the stadium to show the frame rate.

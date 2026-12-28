@@ -26,7 +26,7 @@ jobs:
       - name: Collect site files
         run: |
           mkdir _site
-          cp -r *.html *.css *.js *.json *.glb *.bin draco views _site/
+          cp -r *.html *.css *.js *.json *.glb *.bin draco tex views _site/
           touch _site/.nojekyll
       - uses: actions/configure-pages@v5
       - uses: actions/upload-pages-artifact@v3

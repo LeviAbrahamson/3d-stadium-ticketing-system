@@ -35,11 +35,12 @@
    <button class="pri">Find the best seats</button>
   </form>
   <div id="results" aria-live="polite"></div>
+  <button id="wayBtn" class="wide">Find your way: toilets, bars, food, gates</button>
   <h2>Or choose a stand</h2>
   <svg id="map" role="img" aria-label="Stadium map"></svg>
   <div id="standList"></div>
   <h2>Go to a seat number</h2>
-  <form id="find"><input id="fB" placeholder="Block" aria-label="Block" autocomplete="off"><input id="fR" placeholder="Row" aria-label="Row" autocomplete="off"><input id="fS" placeholder="Seat" aria-label="Seat" autocomplete="off"><button>Go</button></form>
+  <form id="find" class="trio"><input id="fB" placeholder="Block" aria-label="Block" autocomplete="off"><input id="fR" placeholder="Row" aria-label="Row" autocomplete="off"><input id="fS" placeholder="Seat" aria-label="Seat" autocomplete="off"><button>Go</button></form>
   <p id="findMsg" class="mute" role="status"></p>
  </section>
 
@@ -77,6 +78,7 @@
  <div id="load"><div><div class="big">Building the Bullring…</div><p id="loadMsg">Loading 3D engine</p><div id="lbar"><i></i></div></div></div>
  <div id="labels"></div>
  <div id="tools" class="float">
+  <button id="navBtn" title="Walking routes to toilets, bars, food, gates and seats">Find your way</button>
   <button id="mapBtn" title="See every block from above">Seat map</button>
   <button id="rotBtn" title="Slow 360° turn">Rotate</button>
   <button id="availBtn" title="Show open seats in green">Open seats</button>
@@ -92,6 +94,7 @@
   <button id="rDown" title="Row closer to the field">Row ▼</button>
   <button id="rUp" title="Row further back">Row ▲</button>
   <button id="nSeat" title="Seat to the right">Seat ▶</button>
+  <button id="seatWay" title="Nearest toilets, bars and food from this seat">Find your way</button>
   <button id="hideBtn" title="Hide panels for a clear view (H)">Hide panels</button>
   <button id="exitBtn">Exit view</button>
  </div>
@@ -109,6 +112,16 @@
  <div class="row"><button id="viewBtn">Sit in this seat</button><button class="pri" id="addBtn">Book</button></div>
  <button id="linkBtn" class="plain link">Copy a link to this seat</button>
 </aside>
+<aside class="hide" id="nav" aria-label="Find your way">
+ <div class="top"><h2>Find your way</h2><button id="nClose" class="plain" aria-label="Close">✕</button></div>
+ <label class="from"><span>From</span><select id="nFrom"></select></label>
+ <p class="mute tapt">Or click any seat in the stadium to start there.</p>
+ <div id="nCats" role="group" aria-label="Go to"></div>
+ <form id="navSeat" class="trio" hidden><input id="nB" placeholder="Block" aria-label="Block" autocomplete="off"><input id="nR" placeholder="Row" aria-label="Row" autocomplete="off"><input id="nS" placeholder="Seat" aria-label="Seat" autocomplete="off"><button>Go</button></form>
+ <p id="nMsg" class="mute" role="status"></p>
+ <div id="nList"></div>
+ <div id="nRoute" hidden><p id="nSum"></p><button class="pri wide" id="nWalk">Follow the route</button><ol id="nSteps"></ol><p id="nNote" class="mute"></p></div>
+</aside>
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
@@ -120,6 +133,7 @@
 <script src="post.js"></script>
 <script src="ground.js"></script>
 <script src="life.js"></script>
+<script src="nav.js"></script>
 <script src="stadium.js"></script>
 </body>
 </html>

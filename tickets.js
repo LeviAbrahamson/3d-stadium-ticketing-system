@@ -67,9 +67,11 @@ $('#best').onsubmit=e=>{e.preventDefault();if(!A)return toast('The stadium is st
  if(found[0]){A.select(found[0].ss[0].i,true)}};
 $('#results').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.v){const i=found[b.dataset.v].ss[found[b.dataset.v].ss.length>>1].i;if(A.mode==='orbit'){A.select(i);A.enterSeat(i)}else A.select(i)}
  else if(add(found[b.dataset.a].ss.map(s=>s.i))){b.disabled=true;b.textContent='In basket'}};
-$('#find').onsubmit=e=>{e.preventDefault();if(!A)return;const v=q=>$(q).value.trim().toUpperCase(),b=v('#fB'),r=v('#fR'),s=v('#fS');let j=A.key.get(b+'|'+r+'|'+s);
+function findSeat(b,r,s){[b,r,s]=[b,r,s].map(v=>v.trim().toUpperCase());let j=A.key.get(b+'|'+r+'|'+s);
  if(j==null){const bi=A.B.findIndex(x=>x.block.toUpperCase().endsWith('SUITE '+b));if(bi>=0)j=A.S.findIndex(x=>x.bi===bi&&x.row.toUpperCase()===r&&x.num===s)}
- if(j==null||j<0)$('#findMsg').textContent='No seat has that number. Check the block, row and seat.';else{$('#findMsg').textContent='';A.select(j,true)}};
+ return j??-1}
+$('#find').onsubmit=e=>{e.preventDefault();if(!A)return;const j=findSeat($('#fB').value,$('#fR').value,$('#fS').value);
+ if(j<0)$('#findMsg').textContent='No seat has that number. Check the block, row and seat.';else{$('#findMsg').textContent='';A.select(j,true)}};
 
 /* ---------- seat card ---------- */
 const dl=a=>a.map(([k,v])=>`<dt>${k}</dt><dd>${esc(v)}</dd>`).join(''),cells=(a,sp)=>a.map(([k,v])=>`<div${sp?' style="grid-column:span 2"':''}><small>${k}</small><div class="big">${esc(v)}</div></div>`).join('');
@@ -123,13 +125,15 @@ $('#pay').onsubmit=e=>{e.preventDefault();const b=bk(),name=$('#coName').value.t
 /* ---------- tickets ---------- */
 function qr(t){try{const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:4,margin:0,scalable:true})}catch(e){return''}}
 function drawOrders(){if(!A)return $('#orders').innerHTML='<p class="mute">Your tickets appear once the stadium has loaded.</p>';
- $('#orders').innerHTML=orders.map(o=>{const e=EV.find(x=>x.id===o.ev);if(!e)return'';return`<h2>Order ${esc(o.ref)}, ${R(o.total)}</h2>`+lines(o).map((l,j)=>`<article class="ticket"><div class="hd"><b>${esc(e.home)} v ${esc(e.away)}</b>${when(e)}</div><div class="bd"><div><b>${esc(l.t)}</b><br>${esc(l.d)}<br>${esc(l.gate==='All Gates'?'Any gate':l.gate||'')}<br><span class="mute">${esc(o.n[l.k]||o.name)}</span></div>${qr(`DEMO-NOT-VALID|${o.ref}-${j+1}|${o.ev}|${l.d}`)}</div><div class="void">Demo ticket, not valid for entry</div><div class="row"><button data-o="${esc(o.ev)}" ${l.i!=null?`data-i="${l.i}"`:`data-g="${l.g}"`}>See my view</button></div></article>`).join('')+`<p><button data-c="${esc(o.ref)}">Cancel order ${esc(o.ref)}</button></p>`}).join('')||'<p>No tickets yet. Choose a match to pick your seats.</p>'}
+ $('#orders').innerHTML=orders.map(o=>{const e=EV.find(x=>x.id===o.ev);if(!e)return'';return`<h2>Order ${esc(o.ref)}, ${R(o.total)}</h2>`+lines(o).map((l,j)=>`<article class="ticket"><div class="hd"><b>${esc(e.home)} v ${esc(e.away)}</b>${when(e)}</div><div class="bd"><div><b>${esc(l.t)}</b><br>${esc(l.d)}<br>${esc(l.gate==='All Gates'?'Any gate':l.gate||'')}<br><span class="mute">${esc(o.n[l.k]||o.name)}</span></div>${qr(`DEMO-NOT-VALID|${o.ref}-${j+1}|${o.ev}|${l.d}`)}</div><div class="void">Demo ticket, not valid for entry</div><div class="row"><button data-o="${esc(o.ev)}" ${l.i!=null?`data-i="${l.i}"`:`data-g="${l.g}"`}>See my view</button><button data-w="1" data-o="${esc(o.ev)}" ${l.i!=null?`data-i="${l.i}"`:`data-g="${l.g}"`}>Find my way</button></div></article>`).join('')+`<p><button data-c="${esc(o.ref)}">Cancel order ${esc(o.ref)}</button></p>`}).join('')||'<p>No tickets yet. Choose a match to pick your seats.</p>'}
 $('#orders').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.c){if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Click again to cancel';return}orders=orders.filter(o=>o.ref!==b.dataset.c);store.set('orders',orders);if(ev)stock();drawOrders();bar();return}
- openMatch(b.dataset.o);if(b.dataset.i){A.select(+b.dataset.i);A.enterSeat(+b.dataset.i)}else{A.selectGA(+b.dataset.g);$('#viewBtn').click()}};
+ openMatch(b.dataset.o);if(b.dataset.w){A.NAV.close(true);b.dataset.i?A.select(+b.dataset.i):A.selectGA(+b.dataset.g);return A.NAV.toMine()}if(b.dataset.i){A.select(+b.dataset.i);A.enterSeat(+b.dataset.i)}else{A.selectGA(+b.dataset.g);$('#viewBtn').click()}};
 
 /* ---------- start ---------- */
 function fromHash(){const m=location.hash.slice(1).match(/^([a-z0-9]+)(?:-([sa])(\d+))?$/);if(!m||!EV.some(e=>e.id===m[1]))return;openMatch(m[1]);if(!A||!m[2])return;const k=+m[3];if(m[2]==='s'&&A.S[k])A.select(k,true);if(m[2]==='a'&&A.D.ga[k])A.selectGA(k,true)}
 addEventListener('hashchange',fromHash);
 const loaded=fetch('events.json').then(r=>r.json()).then(d=>{EV=d;drawMatches();const ids=new Set(d.map(e=>e.id));orders=orders.filter(o=>ids.has(o.ev));bar()}).catch(()=>{$('#matches').innerHTML='<p>The match list did not load. Reload the page to try again.</p>'});
-return{seat,area,stand,floor,picture,map,hover,ready(api){A=api;base=A.S.map(s=>s.st);loaded.then(()=>{if(ev)openMatch(ev.id);else if(EV[0])A.setMatch(EV[0]);if(view==='vTickets')drawOrders();fromHash()})}};
+// tickets already bought, for the way finder: this match first
+const mine=()=>orders.slice().sort((a,b)=>(b.ev===ev?.id)-(a.ev===ev?.id)).flatMap(o=>[...o.s.map(i=>({i})),...Object.keys(o.g).map(g=>({g:+g}))]).slice(0,10);
+return{findSeat,mine,seat,area,stand,floor,picture,map,hover,ready(api){A=api;base=A.S.map(s=>s.st);loaded.then(()=>{if(ev)openMatch(ev.id);else if(EV[0])A.setMatch(EV[0]);if(view==='vTickets')drawOrders();fromHash()})}};
 })();
