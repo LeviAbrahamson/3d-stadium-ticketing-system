@@ -148,7 +148,7 @@ function tickFirst(now,dt){const f=first,gap=f.g.find(q=>f.s>q.a-.02&&f.s<q.b+.0
  $('#blink').style.opacity=calm?(f.black>.5?1:0):f.black.toFixed(3);
  pos(f.s,eyeP);const y0=eyeP.y-.35;pos(Math.min(route.L,f.s+3.200),aheadP);const nx=f.g.find(q=>q.a>=f.s-.05);if(nx&&f.s+3.200>nx.a)pos(Math.max(f.s,nx.a),aheadP);aheadP.sub(eyeP);
  let yaw=f.yaw;if(Math.hypot(aheadP.x,aheadP.z)>.5)yaw=Math.atan2(-aheadP.x,-aheadP.z);if(f.s>=f.end-.3&&to.seat!=null)yaw=Math.atan2(eyeP.x,eyeP.z);if(yaw==null){pos(Math.max(0,f.s-2),vp);vp.sub(eyeP);yaw=Math.atan2(vp.x,vp.z)}
- if(f.yaw==null)f.y=yaw;f.yaw=yaw;const dy=Math.atan2(Math.sin(yaw-f.y),Math.cos(yaw-f.y));f.y+=dy*(1-Math.exp(-dt*3.200));
+ if(sign.visible&&f.s>f.end-1.2&&!f.indoors)yaw=Math.atan2(eyeP.x-sign.position.x,eyeP.z-sign.position.z);if(f.yaw==null)f.y=yaw;f.yaw=yaw;const dy=Math.atan2(Math.sin(yaw-f.y),Math.cos(yaw-f.y));f.y+=dy*(1-Math.exp(-dt*3.200));
  if(!drag&&Math.abs(f.v)>.3&&now-lastDrag>1200){const k=1-Math.exp(-dt*1.600);f.oy-=f.oy*k;f.op-=f.op*k}
  f.ph+=Math.abs(f.v)*dt*2.600;const bob=calm?0:Math.min(1,Math.abs(f.v)/2)*.022;const tilt=f.v>-.2&&aheadP.length()>.5?Math.max(-.35,Math.min(.3,aheadP.y/Math.hypot(aheadP.x,aheadP.z)*.45)):0;f.tilt=(f.tilt||0)+(tilt-(f.tilt||0))*(1-Math.exp(-dt*3));
  const ey=y0+1.660;f.ey=f.ey==null||f.jump||Math.abs(f.ey-ey)>1.500?ey:f.ey+(ey-f.ey)*(1-Math.exp(-dt*9));camera.position.set(eyeP.x,f.ey+Math.sin(f.ph*2)*bob,eyeP.z);camera.quaternion.setFromEuler(X.eul.set(f.tilt-.06+f.op,f.y+f.oy,0,'YXZ'));
@@ -161,7 +161,7 @@ const KEY={ArrowUp:'f',w:'f',W:'f',ArrowDown:'b',s:'b',S:'b'};
 addEventListener('keydown',e=>{if(!first)return;if(KEY[e.key]){e.preventDefault();keys.add(KEY[e.key])}else if(e.key==='ArrowLeft'||e.key==='a')first.oy+=.09,lastDrag=performance.now();else if(e.key==='ArrowRight'||e.key==='d')first.oy-=.09,lastDrag=performance.now();else if(e.key===' '&&e.target.tagName!=='BUTTON'){e.preventDefault();playPause()}});addEventListener('keyup',e=>{if(KEY[e.key])keys.delete(KEY[e.key])});
 function playPause(){if(first.s>=first.end-.05){const i=to.seat;stopFirst(i==null);if(i!=null)X.sit(i);return}first.play=!first.play;speedTxt()}
 $('#nFirst').onclick=startFirst;$('#fpPlay').onclick=playPause;$('#fpEnd').onclick=()=>stopFirst(true);$('#fpSpeed').onclick=()=>{first.sp=(first.sp+1)%3;speedTxt()};for(const[q,k]of[['#fpGo','f'],['#fpBack','b']]){$(q).onpointerdown=e=>{e.preventDefault();keys.add(k)};$(q).oncontextmenu=e=>e.preventDefault()}
-function stopWalk(back){if(first)return stopFirst(back);if(!walk)return;walk=null;X.walk(false);$('#nWalk').textContent='See it from above';document.body.classList.remove('walking');document.querySelectorAll('#nSteps li').forEach(l=>l.classList.remove('now'));if(back&&route)view()}
+function stopWalk(back){if(first)return stopFirst(back);if(!walk)return;walk=null;X.walk(false);$('#nWalk').textContent='From above';document.body.classList.remove('walking');document.querySelectorAll('#nSteps li').forEach(l=>l.classList.remove('now'));if(back&&route)view()}
 const vp=V(0,0,0);
 function place(e,p){vp.copy(p).project(camera);const ok=vp.z<1&&Math.abs(vp.x)<1.02&&Math.abs(vp.y)<1.02;e.hidden=!ok;if(ok)e.style.transform=`translate(${((vp.x*.5+.5)*X.VW()).toFixed(1)}px,${((-vp.y*.5+.5)*X.VH()).toFixed(1)}px) translate(-50%,-100%)`;return ok}
 let sx=0,sy=0;
