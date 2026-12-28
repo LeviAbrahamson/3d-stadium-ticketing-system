@@ -35,7 +35,7 @@ async function build(tick){const S=mobile?'_s':'',J=['hall.bin','plaza.bin'].map
  for(let x=-24.3;x<-16.4;x+=1.35)cone(V(x,2.2,16.35),V(x,1.1,16.35),.14,.62,[1,.55,.24],.3);
  for(const x of[-44,-52])cone(V(x,2.85,8.4),V(x,.6,9.7),1.2,2.6,[1,.66,.34],.09);cone(V(-46.4,2.85,16),V(-46.4,.6,14.7),1.2,2.6,[1,.66,.34],.09);
  const mg=new THREE.BufferGeometry();for(const[k,s]of[['position',3],['normal',3],['uv',2],['tone',4]])mg.setAttribute(k,new THREE.Float32BufferAttribute(G.flatMap(g=>{const q=g.toNonIndexed().attributes[k].array;return[...q]}),s));const bm=new THREE.Mesh(mg,beam);bm.renderOrder=3;scene.add(bm);
- const slab=(w,h,d,x,y,z,c)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c,c,c*1.02)}));q.position.set(x,y,z);scene.add(q)};slab(3.5,.012,1.15,0,.004,7.93,.66);slab(4,.2,2.2,0,-.099,-.75,.42);for(const s of[-1,1])slab(.25,1.75,2.1,s*1.88,.28,-.65,.3);
+ const slab=(w,h,d,x,y,z,c)=>{const q=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(c,c,c*1.02)}));q.position.set(x,y,z);scene.add(q)};slab(4,.2,2.2,0,-.099,-.75,.42);for(const s of[-1,1])slab(.25,1.75,2.1,s*1.88,.28,-.65,.3);
  if(bk){const w=64,b=new THREE.Mesh(new THREE.PlaneGeometry(w,w*9/16),new THREE.MeshBasicMaterial({map:bk,fog:false,color:0xd8d8d8}));b.position.set(0,1.7,-32);scene.add(b)}
  scene.add(new THREE.HemisphereLight(0xffe2bd,0x4a3a2c,.85));const d1=new THREE.DirectionalLight(0xffdcb0,.75);d1.position.set(.3,1,.25);scene.add(d1);renderer.compile(scene,cam)}
 /* people: idle ones breathe and shift, walkers blend between eight steps of a walk */

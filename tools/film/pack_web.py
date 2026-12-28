@@ -24,6 +24,7 @@ for r in('hall','plaza'):
     ro=Image.open(f'ro_{r}.png').convert('L');ro.resize((1024,1024)).save(O+r+'_r.webp',quality=70)
     g=np.load(f'geo_{r}.npz');p,u=T(g['p']),g['u'];t=p.reshape(-1,3,3);n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]);n/=np.maximum(np.linalg.norm(n,axis=1,keepdims=True),1e-9)
     fl=(n[:,1]>.9)&(t[:,:,1].max(1)<.0005);m=np.repeat(fl,3);P=Pack();P.mesh('floor',p=p[m],u=u[m]);dead=(t[:,:,1].max(1)<-.01)|((n[:,1]<-.9)&(t[:,:,1].max(1)<.0))
+    dead|=(t[:,:,1].min(1)<-.05)&(t[:,:,1].max(1)<.01)
     if r=='hall':dead|=(n[:,1]>.9)&(t[:,:,1].min(1)>3.9)
     m=np.repeat(~fl&~dead,3);P.mesh('set',p=p[m],u=u[m]);e=np.load(f'ex_{r}.npz');P.mesh('ex',p=T(e['p']),c=e['c']);P.mesh('signs',p=T(e['sp']),u=e['su'],c=e['sc']);P.save(O+r+'.bin')
 Image.open('signs.png').save(O+'signs.webp',quality=86,method=5)
