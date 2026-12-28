@@ -476,7 +476,7 @@ NAV=makeNav({D,TR,S,B,rowSeats,GR,scene,camera,V,calm,isGrass,places:FAC,VW,VH,m
  closed:()=>{if(selI>=0){marker.visible=mode==='orbit';toBlock(S[selI].bi,selI)}else overview()}});
 /* ---------- walk in from the gate ---------- */
 HALL=makeHall({V,renderer,post,mobile,app,calm,VW,VH,eul,toast:T.toast,done:seat=>{post.view=null;if(hallWas){[post.isle.iK.value,post.fin.uniforms.vig.value]=hallWas;hallWas=null}seenAt=NaN;
- if(!seat)return;const q=at(168.6,R(168.6)+13),near_=S.filter(s=>TR[s.g].id==='ug');const s=near_.reduce((a,b)=>Math.hypot(b.x-q[0],b.z-q[1])<Math.hypot(a.x-q[0],a.z-q[1])?b:a);const m=selI>=0?selI:s.i;NAV.close(true);select(m);if(mode==='orbit'){enterSeat(m);if(fl){fl.t=fl.dur*.7}}}});
+ if(!seat)return;const q=at(168.6,R(168.6)+13),near_=S.filter(s=>TR[s.g].id==='ug'&&!s.screen&&s.st===0&&s.price);const s=near_.reduce((a,b)=>Math.hypot(b.x-q[0],b.z-q[1])<Math.hypot(a.x-q[0],a.z-q[1])?b:a);const m=selI>=0?selI:s.i;NAV.close(true);select(m);if(mode==='orbit'){enterSeat(m);if(fl){fl.t=fl.dur*.7}}}});
 $('#hallBtn').onclick=$('#hallHome').onclick=()=>{NAV.close(true);controls.autoRotate=false;$('#more').hidden=true;HALL.start()};
 {const K_=['truck1','truck2','truck3'],inner=b=>{const q=NAV.debug;return b>=143&&b<=217?42.6:b>217&&b<264?GR.west(b)+11.8:b>=264&&b<=313?27.8:b>313||b<31?23.1:b<95?21.8:b<119?20:28.3};let n=0;const L_=[];
  for(const p of NAV.debug.PL)if(p.at==='ring'&&(p.type==='food'||p.type==='bar')){const b=(p.bearing%360+360)%360,out=NAV.debug.OUT(b),bar=p.type==='bar'&&!(b>31&&b<119),d=bar?Math.max(out-3.4,inner(b)+4.2):Math.max(out-5.4,inner(b)+1.4),c=at(b,R(b)+d);L_.push({kind:bar?'bar':K_[n++%3],x:c[0],z:c[1],yaw:Math.atan2(c[0],c[1])});p.stall=true}
