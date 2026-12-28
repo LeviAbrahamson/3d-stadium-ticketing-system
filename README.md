@@ -54,4 +54,6 @@ python3 -m http.server 8765
 Then open http://localhost:8765/index.html.
 
 
-Press P in the stadium to show the frame rate.
+## Speed
+
+Basic graphics chips (most Intel laptops, older phones) automatically get a lighter way of drawing the same scene. Add `?detail=high` or `?detail=lite` to the address to force one. Press P in the stadium to show the frame rate, then B to see what each part of the scene costs.

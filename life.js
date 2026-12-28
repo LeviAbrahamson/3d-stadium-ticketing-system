@@ -1,6 +1,6 @@
 // People and trees. People come from people.glb (MakeHuman, CC0): full detail near the viewer, lighter further away.
 window.makeLife=(scene,PG,PT,X)=>{                       // PG: people.glb scene, PT: texture sheet per model, X: helpers
-const{mobile,rnd,pick,V}=X,time={value:0},ZERO=new THREE.Matrix4().makeScale(0,0,0),geo={};
+const{mobile,rnd,pick,V,lite}=X,time={value:0},ZERO=new THREE.Matrix4().makeScale(0,0,0),geo={};
 PG.updateMatrixWorld(true);PG.children.forEach(n=>{const g=n.geometry.clone();g.applyMatrix4(n.matrixWorld);geo[n.name]=g});
 const inst=(g,m,n)=>{const q=new THREE.InstancedMesh(g,m,Math.max(1,n));q.setColorAt(0,new THREE.Color());q.count=0;q.receiveShadow=true;q.frustumCulled=false;scene.add(q);return q};
 /* far crowd: a few-triangle figure per person, swapped for the real model as you get closer; shirt and skin colours differ per person, and everyone moves a little */
@@ -8,7 +8,13 @@ const farMat=new THREE.MeshStandardMaterial({roughness:.85});
 farMat.onBeforeCompile=s=>{s.uniforms.uT=time;s.vertexShader='attribute float part;attribute vec3 skin;uniform float uT;\n'+s.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
  vColor=part<.5?skin:part<1.5?vColor:part<2.5?vec3(.03,.05,.1)*(.6+skin.r*1.6):part<3.5?vec3(.012,.01,.009):vec3(.12,.06,.035);`).replace('#include <begin_vertex>',`#include <begin_vertex>
  {float q=fract(sin(dot(instanceMatrix[3].xz,vec2(12.98,78.23)))*4375.5),k=smoothstep(.5,1.4,position.y);transformed.x+=sin(uT*(.7+q)+q*40.)*.02*k;transformed.z+=sin(uT*(.5+q*.8)+q*70.)*.028*k;}`)};
-const FAR=['b_lap_2','b_lean_2','f_cheer_2'].map(n=>{const g=geo[n],u=g.attributes.uv,t=g.attributes._tint||g.attributes.tint,a=new Float32Array(u.count);for(let i=0;i<u.count;i++)a[i]=u.getY(i)<.5?(u.getX(i)<.5?0:t.getX(i)>.5?1:2):(u.getX(i)<.5?3:4);g.setAttribute('part',new THREE.BufferAttribute(a,1));return g});
+const FAR=['b_lap_2','b_lean_2','f_cheer_2'].map(n=>{const g=geo[n],u=g.attributes.uv,t=g.attributes._tint||g.attributes.tint,a=new Float32Array(u.count);for(let i=0;i<u.count;i++)a[i]=u.getY(i)<.5?(u.getX(i)<.5?0:t.getX(i)>.5?1:2):(u.getX(i)<.5?3:4);g.setAttribute('part',new THREE.BufferAttribute(a,1));return roundHead(g)});
+// at this few triangles the modelled head turns spiky, so it is swapped for a smooth one with the hair on the back and top
+function roundHead(g0){const g=g0.index?g0.toNonIndexed():g0,P=g.attributes.position,N=g.attributes.normal,A=g.attributes.part,b=new THREE.Box3(),v=V(0,0,0);for(let i=0;i<P.count;i++)if(A.getX(i)===3)b.expandByPoint(v.fromBufferAttribute(P,i));
+ const c=b.getCenter(V(0,0,0));c.x=0;c.y=b.max.y-.125;const p=[],n=[],a=[];for(let i=0;i<P.count;i+=3){let near=0,sk=0;for(let k=i;k<i+3;k++){v.fromBufferAttribute(P,k);if(Math.hypot(v.x,v.y-c.y,v.z-c.z)<.185)near++;if(A.getX(k)===0||A.getX(k)===3)sk++}if(near&&sk>1&&A.getX(i)!==1)continue;for(let k=i;k<i+3;k++){p.push(P.getX(k),P.getY(k),P.getZ(k));n.push(N.getX(k),N.getY(k),N.getZ(k));a.push(A.getX(k))}}
+ const add=(s,part)=>{s=s.toNonIndexed();const q=s.attributes.position,m=s.attributes.normal;for(let i=0;i<q.count;i+=3){const k=part((q.getY(i)+q.getY(i+1)+q.getY(i+2))/3-c.y,(q.getZ(i)+q.getZ(i+1)+q.getZ(i+2))/3-c.z);for(let j=i;j<i+3;j++){p.push(q.getX(j),q.getY(j),q.getZ(j));n.push(m.getX(j),m.getY(j),m.getZ(j));a.push(k)}}};
+ const h=new THREE.SphereGeometry(.1,12,9);h.scale(.88,1.22,1.04);h.translate(c.x,c.y,c.z);add(h,(y,z)=>y>.055||(z<.012&&y>-.055)?3:0);const nk=new THREE.CylinderGeometry(.052,.062,.16,8,1,true);nk.translate(c.x,c.y-.16,c.z-.015);add(nk,()=>0);
+ const o=new THREE.BufferGeometry();o.setAttribute('position',new THREE.Float32BufferAttribute(p,3));o.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));o.setAttribute('part',new THREE.Float32BufferAttribute(a,1));return o}
 // the few-triangle figure: tapered body, thighs, shins and a head with hair
 const LOW=(()=>{let top=0;const q=FAR[0].attributes.position;for(let i=0;i<q.count;i++)top=Math.max(top,q.getY(i));const p=[],n=[],a=[],quad=(A,B,C,D,k)=>{const N=V(...B).sub(V(...A)).cross(V(...D).sub(V(...A))).normalize().toArray();for(const c of[A,B,C,A,C,D]){p.push(...c);n.push(...N);a.push(k)}};
  const l=-.02,w=.2,s=.23,y1=top-.27,f=.1,b=-.11;                 // lean, waist, shoulder, neck height
@@ -17,7 +23,8 @@ const LOW=(()=>{let top=0;const q=FAR[0].attributes.position;for(let i=0;i<q.cou
  const hy=top-.125,hz=l+.01,H=6,at=(i,y,r)=>[Math.sin(i/H*6.283)*r*.86,hy+y,hz+Math.cos(i/H*6.283)*r],tri=(A,B,C,k)=>{for(const c of[A,B,C]){p.push(...c);n.push(...V(c[0],c[1]-hy+.001,c[2]-hz).normalize().toArray());a.push(k)}};
  for(let i=0;i<H;i++){tri([0,hy+.125,hz],at(i,.02,.115),at(i+1,.02,.115),3);tri([0,hy-.16,hz+.01],at(i+1,.02,.115),at(i,.02,.115),i===0||i===5?0:i===1||i===4?0:3)}
  for(const x of[-1,1])quad([x*.2,y1-.06,l],[x*.29,y1-.06,l],[x*.34,y1+.5,l+.08],[x*.25,y1+.5,l+.08],5);
- const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(n,3));g.setAttribute('part',new THREE.Float32BufferAttribute(a,1));return g})();
+ const K=new Map(),P=[],Nn=[],A=[],ix=[];for(let i=0;i<a.length;i++){const k=[p[i*3],p[i*3+1],p[i*3+2]].map(x=>x.toFixed(3))+'|'+a[i];let q=K.get(k);if(q==null){q=A.length;K.set(k,q);P.push(p[i*3],p[i*3+1],p[i*3+2]);Nn.push(0,0,0);A.push(a[i])}for(let c=0;c<3;c++)Nn[q*3+c]+=n[i*3+c];ix.push(q)}
+ const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P,3));g.setAttribute('normal',new THREE.Float32BufferAttribute(Nn,3));g.setAttribute('part',new THREE.Float32BufferAttribute(A,1));g.setIndex(ix);g.normalizeNormals();return g})();
 
 const lowMat=new THREE.MeshStandardMaterial({roughness:.85,side:THREE.DoubleSide});
 lowMat.onBeforeCompile=s=>{s.uniforms.uT=time;s.vertexShader='attribute float part;attribute vec4 skin;uniform float uT;\n'+s.vertexShader.replace('#include <color_vertex>',`#include <color_vertex>
@@ -56,7 +63,7 @@ function near(eye,crowds,skip,seated){for(const p of shown){p.up=0;put(p)}shown=
  const R2=(seated?1700:3600)*share,P=[];for(const c of crowds)if(c.m[0].visible&&c.m[0].count)for(const p of c.list)if(p.slot>=0&&p!==skip&&!p.me){const x=p.x-eye.x,z=p.z-eye.z;if(x*x+z*z>R2)continue;const y=(p.y+1-eye.y)*1.15,d=x*x+y*y+z*z;if(d<R2)P.push([d,p])}P.sort((a,b)=>a[0]-b[0]);let n=0;
  const full=mobile?12:40*share,part=mobile?60:210*share;
  for(const[d,p]of P){if(seated&&n<part||d<90&&n<part){const lod=n<full&&d<(mobile?9:18)?0:1,set=p.v===2?up:p.ck.r>.35?light:dark,q=set[p.r%set.length],m=q.m[lod];if(m.count<m.instanceMatrix.count){m.setMatrixAt(m.count,p.m);m.setColorAt(m.count++,p.cs);p.up=2;n++;put(p);shown.push(p);continue}}
-  const m=MID[p.v];if(m.count>=CAPM*share)continue;const i=m.count++;m.setMatrixAt(i,p.m);m.setColorAt(i,p.cs);m.userData.skin.setXYZ(i,p.ck.r*p.sh,p.ck.g*p.sh,p.ck.b*p.sh);p.up=1;put(p);shown.push(p)}
+  const m=MID[p.v===2?1:p.v];if(m.count>=CAPM*share)continue;const i=m.count++;m.setMatrixAt(i,p.m);m.setColorAt(i,p.cs);m.userData.skin.setXYZ(i,p.ck.r*p.sh,p.ck.g*p.sh,p.ck.b*p.sh);p.up=1;put(p);shown.push(p)}
  flush();vis();POOL.forEach(q=>q.m.forEach(m=>{m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=true}));MID.forEach(m=>m.instanceMatrix.needsUpdate=m.instanceColor.needsUpdate=m.userData.skin.needsUpdate=true)}
 /* players and umpires */
 function team(list){// {pose,x,z,yaw,bat,ump}
@@ -80,7 +87,7 @@ function treeGeo(kind,cards){const p=[],n=[],u=[],c=[];const add=(P,N,U,C)=>{for
   add(P.map(v=>v.toArray()),N,[[0,0],[1,0],[1,1],[0,1]].map(([x,y])=>[cell[0]+x*.5,cell[1]+y*.5]),Math.min(1,.34+.66*k*(.55+.45*(q.y-.35)/.55)))}
  const S=cards<30?3:6;for(let i=0;i<S;i++){const a=i/S*6.283,b=(i+1)/S*6.283,R0=.035,R1=.018,N=[a,b,b,a].map(t=>[Math.cos(t),0,Math.sin(t)]);add([[Math.cos(a)*R0,0,Math.sin(a)*R0],[Math.cos(b)*R0,0,Math.sin(b)*R0],[Math.cos(b)*R1,.62,Math.sin(b)*R1],[Math.cos(a)*R1,.62,Math.sin(a)*R1]],N,[[.55,.05],[.7,.05],[.7,.45],[.55,.45]],.75)}
  const g=new THREE.BufferGeometry();for(const[k,a,s]of[['position',p,3],['normal',n,3],['uv',u,2],['color',c,3]])g.setAttribute(k,new THREE.Float32BufferAttribute(a,s));return g}
-function trees(nearList,farList){const G=[0,1,2].map(k=>treeGeo(k,mobile?40:64)),F=[0,1,2].map(k=>treeGeo(k,12)),tint=['#7f9a4e','#6f8f4a','#8aa35a','#64824a','#93a968'].map(c=>new THREE.Color(c));
+function trees(nearList,farList){const G=[0,1,2].map(k=>treeGeo(k,mobile||lite?38:64)),F=[0,1,2].map(k=>treeGeo(k,lite?8:12)),tint=['#7f9a4e','#6f8f4a','#8aa35a','#64824a','#93a968'].map(c=>new THREE.Color(c));
  const put=(L,Gs,sh,sc)=>{const B=[[],[],[]];L.forEach(t=>B[t[3]??Math.floor(rnd()*3)].push(t));B.forEach((b,k)=>{const m=inst(Gs[k],leafMat,b.length);m.count=b.length;m.castShadow=sh;b.forEach(([x,z,s],i)=>{const h=sc*(s||1)*(.8+rnd()*.5)*(k===1?1.25:1);o.position.set(x,-.1,z);o.rotation.set(0,rnd()*6.28,0);o.scale.set(h*.95,h,h*.95);o.updateMatrix();m.setMatrixAt(i,o.matrix);m.setColorAt(i,pick(tint))})})};
  put(nearList,G,true,15);put(farList,F,false,14)}
 return{time,crowd,layout,hide,near,clear,team,trees,leafMat,set share(v){share=v},bound,showMid(v){on=v;vis()}}};
