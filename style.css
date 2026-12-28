@@ -120,3 +120,13 @@ body.clean #app{inset:0}body.clean #showUi{display:block}
 @media(prefers-reduced-motion:reduce){*{transition:none!important}}
 
 .fps{position:absolute;right:14px;top:14px;z-index:6;padding:4px 10px;border-radius:8px;background:#000;font-size:13px}
+
+#more{left:14px;top:78px;flex-direction:column}#more button{text-align:left;min-height:40px}body.nav #more,body.seat #more,body.map #floors{display:none}
+#more:not([hidden])~#floors{display:none}
+body.home #tools,body.home #more,body.home #hint,body.home #floors{opacity:0;visibility:hidden}#tools,#hint{transition:opacity .4s}
+.lbl{background:none;padding:0;font-size:14px;text-shadow:0 0 5px #000,0 1px 3px #000}
+#blink{position:absolute;inset:0;z-index:2;display:grid;place-items:center;background:#050807;opacity:0;pointer-events:none}#blink span{font:600 26px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}
+#fpTop{position:absolute;z-index:3;left:50%;top:16px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 28px);padding:12px 20px;border-radius:16px;background:rgba(12,21,18,.88);text-align:center}#fpTop b{display:block;font:600 24px/1.2 "Barlow Condensed","Arial Narrow",sans-serif}#fpTop span{font-size:14px;color:var(--mute)}
+#fpBar{left:50%;bottom:18px;transform:translateX(-50%);touch-action:none;user-select:none}#fpBar button.pri{background:var(--red);min-width:96px}#fpBar button.pri:hover{background:#b0172d}
+body.fp #nav{opacity:0;visibility:hidden}body.fp #app{cursor:grab}
+@media(max-width:900px){#more{left:8px;top:66px}body.fp #app{height:auto;bottom:0}body.fp #dock{display:none}#fpBar{bottom:14px}#fpBar button{padding:0 10px;font-size:14px}#fpBar button.pri{min-width:78px}#fpBar button span{display:none}#fpBar button{min-width:46px}#fpTop{top:10px;padding:10px 14px}#fpTop b{font-size:20px}}

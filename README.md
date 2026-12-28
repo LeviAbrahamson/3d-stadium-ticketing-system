@@ -18,6 +18,8 @@ A concept 3D ticketing website, using the DP World Wanderers Stadium (Johannesbu
 
 Walking routes from a seat, a ticket or a gate to the nearest toilets, bar, food, shop, gate or another seat, drawn in the stadium with step-by-step directions. `nav.js` builds the paths from the seating plan: along the row, up the aisle, along the back of the floor, down the stairs and round the path behind the stands. The stairs and paths are estimates.
 
+*Walk it yourself* follows the route at eye height: it walks by itself, or use the arrow keys (or W and S), drag to look around and space to pause. Walls and stairwells are crossed with a short blink. *See it from above* follows the same route from the air.
+
 **Toilet, bar and food positions are samples.** The stadium does not publish them. Replace the entries in `facilities.json` with the real ones and set `status` to `confirmed`; the "Sample position" note then disappears for that place. Step-free routes and first aid are left out until the stadium's own plan is available.
 
 ## Pictures of the view

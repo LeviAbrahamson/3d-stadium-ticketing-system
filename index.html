@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css">
 </head>
-<body>
+<body class="home">
 <header>
  <button id="brand" class="plain"><b>Sightline</b> <span>concept demo</span></button>
  <div id="hMatch"></div>
@@ -80,10 +80,13 @@
  <div id="tools" class="float">
   <button id="navBtn" title="Walking routes to toilets, bars, food, gates and seats">Find your way</button>
   <button id="mapBtn" title="See every block from above">Seat map</button>
-  <button id="rotBtn" title="Slow 360° turn">Rotate</button>
-  <button id="availBtn" title="Show open seats in green">Open seats</button>
+  <button id="moreBtn" aria-expanded="false" aria-controls="more">View options</button>
+ </div>
+ <div id="more" class="float" hidden>
   <button id="nightBtn" title="Switch between floodlights and daylight" class="on">Floodlights</button>
-  <button id="resetBtn">Overview</button>
+  <button id="availBtn" title="Show open seats in green">Show open seats</button>
+  <button id="rotBtn" title="Slow 360° turn">Slow turn</button>
+  <button id="resetBtn">Whole stadium</button>
  </div>
  <div id="rings" class="float"><button data-f="ground">Ground</button><button data-f="upper">Upper decks</button><button data-f="suites">Suites</button></div>
  <div id="tip" hidden></div>
@@ -97,6 +100,15 @@
   <button id="seatWay" title="Nearest toilets, bars and food from this seat">Find your way</button>
   <button id="hideBtn" title="Hide panels for a clear view (H)">Hide panels</button>
   <button id="exitBtn">Exit view</button>
+ </div>
+ <div id="blink"><span></span></div>
+ <div id="fpTop" hidden><b id="fpNow"></b><span id="fpLeft"></span></div>
+ <div id="fpBar" class="float" hidden>
+  <button id="fpBack" aria-label="Walk back" title="Walk back (↓ or S)">▼<span> Back</span></button>
+  <button id="fpPlay" class="pri" title="Pause or go on (space)">Pause</button>
+  <button id="fpGo" aria-label="Walk forward" title="Walk forward (↑ or W)">▲<span> Forward</span></button>
+  <button id="fpSpeed" title="Walking speed">Speed ×2</button>
+  <button id="fpEnd">End walk</button>
  </div>
  <div id="hint">Drag to turn · scroll to zoom · click any seat</div>
 </div>
@@ -120,7 +132,7 @@
  <form id="navSeat" class="trio" hidden><input id="nB" placeholder="Block" aria-label="Block" autocomplete="off"><input id="nR" placeholder="Row" aria-label="Row" autocomplete="off"><input id="nS" placeholder="Seat" aria-label="Seat" autocomplete="off"><button>Go</button></form>
  <p id="nMsg" class="mute" role="status"></p>
  <div id="nList"></div>
- <div id="nRoute" hidden><p id="nSum"></p><button class="pri wide" id="nWalk">Follow the route</button><ol id="nSteps"></ol><p id="nNote" class="mute"></p></div>
+ <div id="nRoute" hidden><p id="nSum"></p><div class="row"><button class="pri" id="nFirst">Walk it yourself</button><button id="nWalk">See it from above</button></div><ol id="nSteps"></ol><p id="nNote" class="mute"></p></div>
 </aside>
 <div id="toast" role="status"></div>
 

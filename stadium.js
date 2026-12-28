@@ -47,7 +47,7 @@ renderer.shadowMap.enabled=true;renderer.shadowMap.type=lite?THREE.PCFShadowMap:
 $('#app').appendChild(renderer.domElement);
 const scene=new THREE.Scene();let post=null;const draw=()=>post.draw();
 const camera=new THREE.PerspectiveCamera(48,VW()/VH(),0.8,9000);
-camera.position.set(330,420,560);camera.lookAt(0,0,0);
+camera.position.set(150,170,262);camera.lookAt(0,0,0);
 const controls=new THREE.OrbitControls(camera,renderer.domElement);
 Object.assign(controls,{enableDamping:true,dampingFactor:0.06,rotateSpeed:0.6,zoomSpeed:0.8,maxPolarAngle:1.45,minDistance:20,maxDistance:1700,autoRotateSpeed:0.35});
 controls.enabled=false;
@@ -172,8 +172,8 @@ const near=(()=>{const MAXC=mobile?160:460,W1=[1,1,1],rim=(()=>{const p=[];for(l
  const c=new THREE.InstancedMesh(chair,new THREE.MeshStandardMaterial({vertexColors:true,roughness:.34,envMapIntensity:1.5,side:THREE.DoubleSide}),MAXC);c.setColorAt(0,new THREE.Color());c.count=0;c.receiveShadow=true;c.frustumCulled=false;scene.add(c);let ch=[];
  const put=(s,m)=>{const q=sets[s.g].m;q.setMatrixAt(s.k,m);q.instanceMatrix.needsUpdate=true};
  function clear(){LIFE.clear();for(const s of ch)put(s,s.m);ch=[];c.count=0}
- function at(eye){clear();LIFE.near(eye,crowds,hiddenSeat&&hiddenSeat.p,true);lodAt.copy(eye);const D2=q=>{const x=q.x-eye.x,y=(q.y+1-eye.y)*1.5,z=q.z-eye.z;return x*x+y*y+z*z};
-  ch=S.filter(s=>D2(s)<(mobile?60:150)).sort((a,b)=>D2(a)-D2(b)).slice(0,MAXC);ch.forEach((s,i)=>{c.setMatrixAt(i,s.m);c.setColorAt(i,seatColor(s.i).multiplyScalar(s.roof?1.6:1.2));put(s,ZERO)});c.count=ch.length;c.instanceMatrix.needsUpdate=c.instanceColor.needsUpdate=true}
+ function at(eye){clear();const up=i=>i>=sets.length||faders[i].want>.5;LIFE.near(eye,crowds.filter((c,i)=>up(i)),hiddenSeat&&hiddenSeat.p,true);lodAt.copy(eye);const D2=q=>{const x=q.x-eye.x,y=(q.y+1-eye.y)*1.5,z=q.z-eye.z;return x*x+y*y+z*z};
+  ch=S.filter(s=>up(s.g)&&D2(s)<(mobile?60:150)).sort((a,b)=>D2(a)-D2(b)).slice(0,MAXC);ch.forEach((s,i)=>{c.setMatrixAt(i,s.m);c.setColorAt(i,seatColor(s.i).multiplyScalar(s.roof?1.6:1.2));put(s,ZERO)});c.count=ch.length;c.instanceMatrix.needsUpdate=c.instanceColor.needsUpdate=true}
  return{at,clear,mat:c.material}})();
 
 /* ---------- field ---------- */
@@ -232,11 +232,13 @@ const lampG=new THREE.Group();lampG.visible=false;scene.add(lampG);
  L.forEach(([x,z,h],i)=>{o.rotation.set(0,0,0);o.position.set(x,.14,z);o.scale.set(34,1,34);o.updateMatrix();im.setMatrixAt(i,o.matrix);o.position.set(x,h/2,z);o.scale.set(1,h,1);o.updateMatrix();po.setMatrixAt(i,o.matrix)});im.frustumCulled=po.frustumCulled=false;lampG.add(im);scene.add(po);
  const pts=(P,sz,px)=>{const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(P.flatMap(p=>p.slice(0,3)),3));g.setAttribute('color',new THREE.Float32BufferAttribute(P.flatMap(p=>p[3]<.68?[1,.66,.34]:p[3]<.9?[1,.88,.68]:[.75,.88,1]),3));const m=new THREE.Points(g,new THREE.PointsMaterial({size:sz,map:glowTex,vertexColors:true,blending:THREE.AdditiveBlending,depthWrite:false,transparent:true,sizeAttenuation:true}));m.frustumCulled=false;lampG.add(m)};
  pts(L.map(([x,z,h])=>[x,h,z,.1]),4.2);pts(F,8)}
-LIFE.trees(GR.treeSpots(mobile?420:760),GR.farTrees(mobile?1500:lite?2300:3800));treeMs.push(LIFE.leafMat);
+LIFE.trees(GR.treeSpots(mobile?420:760).filter(([x,z])=>!FAC.some(p=>{if(p.type!=='gate')return false;const r=Math.hypot(p.x,p.z),k=Math.max(.6,Math.min(1.06,(x*p.x+z*p.z)/r/r));return Math.hypot(x-k*p.x,z-k*p.z)<11})),GR.farTrees(mobile?1500:lite?2300:3800));treeMs.push(LIFE.leafMat);
 const towerMat=new THREE.MeshStandardMaterial({color:0x8d99a6,map:winTex,emissive:0x000000,emissiveMap:winTex,roughness:.3,metalness:.4});winTex.repeat.set(2,7);
 {const N=70,im=new THREE.InstancedMesh(new THREE.BoxGeometry(1,1,1),towerMat,N);for(let i=0;i<N;i++){const north=i<45,b=north?-8+rnd()*34:175+rnd()*40,r=(north?2300:2700)+rnd()*700,h=25+rnd()*rnd()*(north?170:120),w=20+rnd()*30,p=at(0,0);o.position.set(r*Math.sin(b*DEG),h/2,-r*Math.cos(b*DEG));o.scale.set(w,h,w*(.7+rnd()*.6));o.rotation.set(0,rnd(),0);o.updateMatrix();im.setMatrixAt(i,o.matrix)}im.frustumCulled=false;scene.add(im)}
 
 let NAV=null;
+// the neighbours fade away while the ground is seen from outside, and come back for the view from a seat
+const houses=fader('houses',GR.groups.get('land:b').o.children,()=>false);
 /* ---------- seat colouring: the ground's seats are dark green ---------- */
 const C=new THREE.Color();let showAvail=false,hoverI=-1,selI=-1,gaSel=-1,hotB=-1;const basket=new Set();
 const greens=['#1d4a39','#1a4435','#21503e'].map(c=>new THREE.Color(c)),suiteC=new THREE.Color('#39424a');
@@ -265,7 +267,7 @@ function sunPos(d){const n=(d-Date.UTC(2000,0,1,12))/864e5,g=(357.529+.98560028*
 function setTime(n){night=n;
  if(!n){const p=sunPos(sunAt),alt=Math.max(p.alt,14*DEG),low=1-Math.min(1,alt/(50*DEG));sun.position.set(Math.sin(p.az)*Math.cos(alt),Math.sin(alt),-Math.cos(p.az)*Math.cos(alt)).multiplyScalar(420);sun.color.set('#fff4e2').lerp(new THREE.Color('#ffc98a'),low*.75);sun.intensity=2.7;hemi.intensity=.75;hemi.color.set(0xdbe8ff);skyU.top.value.set('#2a64b8');skyU.hor.value.set('#cfe0ee').lerp(new THREE.Color('#f3d9b8'),low*.45);skyU.sunCol.value.set('#ffe9c4');skyU.cloud.value=1;scene.fog.color.copy(skyU.hor.value)}
  else{sun.position.set(-20,260,25);sun.intensity=0;hemi.intensity=.95;hemi.color.set(0xa9b8d2);skyU.top.value.set('#070d1d');skyU.hor.value.set('#1c2a47');skyU.sunCol.value.set('#000');skyU.cloud.value=.1;scene.fog.color.set('#0d1526')}
- skyU.stars.value=n?1:0;lampG.visible=n;skyU.sunDir.value.copy(sun.position).normalize();sun.castShadow=!n;sun.visible=!n;mastLights.forEach(l=>{l.visible=n&&(!lite||l.userData.main);l.castShadow=l.visible&&(lite?l===mastLights[3]:l.userData.shade);l.intensity=n?(lite?1.35:.62):0});renderer.toneMappingExposure=n?1.05:.82;post.fin.uniforms.bloom.value=post.bloom?(n?.32:.06):0;post.fin.uniforms.cool.value=n?.3:.1;hemiBase=0;if(n){groundM.color.set(0x8d8f86);GR.M.lawn.color.set(0xa6a899);fieldM.color.set(0xd2dcc0)}else{groundM.color.setRGB(1.02,.78,.72);GR.M.lawn.color.setRGB(1.2,.92,.85);fieldM.color.setRGB(1.25,.86,.85)}near.mat.envMapIntensity=n?1.5:.45;if(lite){hemi.intensity+=n?.42:.5;if(n)fieldM.color.setRGB(.92,.66,.78)}treeMs.forEach(m=>m.color.set(n?0xc4cfbd:0xffffff));hemiBase=hemi.intensity;
+ skyU.stars.value=n?1:0;lampG.visible=n;skyU.sunDir.value.copy(sun.position).normalize();sun.castShadow=!n;sun.visible=!n;mastLights.forEach(l=>{l.visible=n&&(!lite||l.userData.main);l.castShadow=l.visible&&(lite?l===mastLights[3]:l.userData.shade);l.intensity=n?(lite?1.35:.62):0});renderer.toneMappingExposure=n?1.05:.82;post.fin.uniforms.bloom.value=post.bloom?(n?.32:.06):0;post.fin.uniforms.cool.value=n?.3:.1;hemiBase=0;if(n){groundM.color.set(0x8d8f86);GR.M.lawn.color.set(0xa6a899);fieldM.color.set(0xd2dcc0)}else{groundM.color.setRGB(1.02,.78,.72);GR.M.lawn.color.setRGB(1.2,.92,.85);fieldM.color.setRGB(1.25,.86,.85)}near.mat.envMapIntensity=n?1.5:.45;post.isle.iC.value.setRGB(...(n?[.004,.008,.007]:[.5,.6,.66]));if(lite){hemi.intensity+=n?.42:.5;if(n)fieldM.color.setRGB(.92,.66,.78)}treeMs.forEach(m=>m.color.set(n?0xc4cfbd:0xffffff));hemiBase=hemi.intensity;
  glows.forEach(g=>g.visible=n&&!mapFloor);lampMats.forEach(m=>m.emissiveIntensity=n?9:.12);towerMat.emissive.set(n?0xffffff:0x000000);towerMat.emissiveIntensity=n?.9:0;M.ads.emissiveIntensity=n?1.25:.9;
  const lit={facade:.75,flats:.16,room:.55,vaultIn:.1};for(const k in lit)GR.M[k].emissiveIntensity=n?lit[k]:0;faders.forEach(f=>f.ms.forEach(q=>q.t.emissiveIntensity=q.a.emissiveIntensity));
  envNight.visible=n;if(scene.environment)scene.environment.dispose();scene.environment=pmrem.fromScene(envScene,0.04).texture;if(lite)bakeSky();
@@ -277,7 +279,7 @@ function setTime(n){night=n;
 const standInfo=Object.keys(SCOL).map(n=>{const ts=TR.map((t,ti)=>({t,ti})).filter(q=>q.t.stand===n),ss=S.filter(s=>B[s.bi].stand===n);const main=ts[0].t,b=(main.b[0]+main.b[1])/2;
  return{n,col:SCOL[n],count:ss.length,ss,b,floors:ts.map(({t,ti})=>({ti,level:t.level,name:t.floor,b:(t.b[0]+t.b[1])/2,h:t.h0,d:t.west?GR.west((t.b[0]+t.b[1])/2):t.d0,rise:t.rise*t.rows})),c:V(...(p=>[p[0],0,p[1]])(at(b,R(b)+(main.west?GR.west(b):14))))}});
 const LH={'Unity Stand':42,'Western Pavilion':20,'Memorial Stand':29,'Centenary Pavilion':26,'Taverners Pavilion':28,'Sun Corner':14};
-const labels=[...standInfo.map(s=>({t:s.n,p:s.c.clone().setY(LH[s.n])})),...D.ga.map(g=>({t:g.name,p:V(g.c[0],g.hf(...g.c)+(g.kind==='bench'?7:5),g.c[1])})),{t:'Corlett Drive End',p:P2W(-56,0).setY(2),end:1},{t:'Golf Course End',p:P2W(56,0).setY(2),end:1}];
+const labels=[...standInfo.map(s=>({t:s.n,p:s.c.clone().setY(LH[s.n])})),...D.ga.map(g=>({t:g.name,p:V(g.c[0],g.hf(...g.c)+(g.kind==='bench'?7:5),g.c[1])}))];
 if(mobile)labels.splice(standInfo.length);
 labels.forEach(l=>{l.el=document.createElement('div');l.el.className='lbl'+(l.end?' end':'');l.el.textContent=l.t;l.el.style.opacity=0;$('#labels').appendChild(l.el)});
 const map=$('#map');{const pts=P=>P.map(p=>p[0].toFixed(1)+','+p[1].toFixed(1)).join(' '),sec=(b0,b1,f0,f1)=>{const P=[];for(let i=0;i<=16;i++){const b=b0+(b1-b0)*i/16;P.push(at(b,R(b)+f0(b)))}for(let i=16;i>=0;i--){const b=b0+(b1-b0)*i/16;P.push(at(b,R(b)+f1(b)))}return pts(P)};
@@ -312,7 +314,7 @@ function orbitTo(pos,target,op={}){const leave=mode!=='orbit';mode='orbit';camer
 function setFocus(stand,level,also){closeMap();focus=stand?{stand,level:level==null?99:level,also}:null;faders.forEach(f=>f.want=f.test(focus)?1:0);T.floor(focus)}
 function flyToStand(n,level){if(NAV)NAV.close(true);if(mode!=='orbit')leaveSeat(true);const s=standInfo.find(x=>x.n===n);if(!s)return;const f=s.floors.find(q=>q.level===level)||s.floors[Math.floor(s.floors.length/2)];setFocus(n,level);const r=R(f.b),p=at(f.b,r+f.d+5),c=at(f.b,Math.max(2,r-52)),t=V(p[0],f.h+f.rise*.4,p[1]);orbitTo(V(c[0],f.h+f.rise+(level==null?26:22),c[1]),t)}
 function overview(){if(mode!=='orbit')leaveSeat(true);setFocus(null);orbitTo(V(...HOME),V(0,6,0))}
-const HOME=mobile?[185,190,300]:[150,150,245];
+const HOME=mobile?[168,176,276]:[128,132,212];
 function eyeOf(x,y,z,yaw){return V(x-Math.sin(yaw)*0.06,y+1.18,z-Math.cos(yaw)*0.06)}
 function hidePerson(s,hide){if(s&&s.p){s.p.me=hide;LIFE.hide(s.p,hide)}}
 layoutCrowd();
@@ -324,7 +326,7 @@ function seatView(eye){picOff();nearAt=eye;const step=mode==='seat'&&camera.posi
  mode='flying';look.yaw=y;look.pitch=p;look.fov=look.tf;flyTo(eye,PITCH,{seat:true,fov:look.fov,done:()=>{goal.p.copy(eye);goal.k=9;mode='seat';if(nearAt){near.at(eye);nearAt=null}arrive()}})}
 let nearAt=null;const lodAt=V(0,1e4,0);let lodT=0;
 // while looking around the outside, people close to the camera get the better model too
-function orbitLod(now){if(mode==='seat'||mode==='flying'||nearAt||mapFloor||drag||now-lodT<450||camera.position.distanceToSquared(lodAt)<36)return;lodT=now;lodAt.copy(camera.position);const y=camera.position.y;if(y>85)LIFE.clear();else LIFE.near(camera.position,crowds,null,false)}
+function orbitLod(now){if(NAV&&NAV.first||mode==='seat'||mode==='flying'||nearAt||mapFloor||drag||now-lodT<450||camera.position.distanceToSquared(lodAt)<36)return;lodT=now;lodAt.copy(camera.position);const y=camera.position.y;if(y>85)LIFE.clear();else LIFE.near(camera.position,crowds,null,false)}
 /* ---------- finished pictures: once the camera has landed, fade to the picture for this block, if there is one ---------- */
 let PICS={},picT=null;fetch('views/index.json').then(r=>r.ok?r.json():{}).then(d=>PICS=d).catch(()=>{});
 const picKey=()=>gaSel>=0?'ga'+gaSel:selI>=0?B[S[selI].bi].block:null;
@@ -368,7 +370,7 @@ function hitSeat(e){rayAt(e);const O=ray.ray.origin,Q=ray.ray.direction;let best
 let solidList=null;const solids=()=>{solidList=solidList||[...GR.groups].filter(([id])=>/^(t\d|ga|shell|r:)/.test(id)).flatMap(([,g])=>g.o.children).filter(m=>m.geometry.boundingSphere||m.geometry.computeBoundingSphere()||1);return solidList.filter(m=>m.visible&&m.material.opacity>.5&&!m.material.name)};
 const gaHits=()=>D.ga.flatMap((g,i)=>GR.groups.get('ga'+i).o.children.map(m=>{m.userData.ga=i;return m}));
 let lastHit=null;
-function clickAt(e){const h=hitSeat(e);if(mapFloor&&h&&inFloor(TR[S[h.i].g],mapFloor))return toBlock(S[h.i].bi);if(mapFloor){const g=ray.intersectObjects(gaHits(),false)[0];if(g){lastHit=[g.point.x,g.point.z];selectGA(g.object.userData.ga,true)}return}if(h)return select(h.i,true);if(mode!=='orbit')return;const g=ray.intersectObjects(gaHits(),false)[0];if(g){lastHit=[g.point.x,g.point.z];selectGA(g.object.userData.ga)}}
+function clickAt(e){if(mode==='walk')return;const h=hitSeat(e);if(mapFloor&&h&&inFloor(TR[S[h.i].g],mapFloor))return toBlock(S[h.i].bi);if(mapFloor){const g=ray.intersectObjects(gaHits(),false)[0];if(g){lastHit=[g.point.x,g.point.z];selectGA(g.object.userData.ga,true)}return}if(h)return select(h.i,true);if(mode!=='orbit')return;const g=ray.intersectObjects(gaHits(),false)[0];if(g){lastHit=[g.point.x,g.point.z];selectGA(g.object.userData.ga)}}
 
 /* ---------- cards ---------- */
 // does a sightscreen cross the line from this seat to either crease or the middle of the pitch?
@@ -429,11 +431,12 @@ function loop(now){requestAnimationFrame(loop);perf(now-last);const dt=Math.min(
  orbitLod(now);LIFE.time.value=calm?0:now*.001;post.dof+=((mode==='seat'?1:0)-post.dof)*(1-Math.exp(-dt*4));
  adTex.offset.x=(now*0.000015)%1;
  if(marker.visible&&selI>=0){marker.position.y=S[selI].y+1.4+Math.sin(now*0.004)*0.2;marker.scale.setScalar(THREE.MathUtils.clamp(camera.position.distanceTo(marker.position)/70,0.5,3));marker.getObjectByName('ring').scale.setScalar(1+((now*0.0015)%1)*1.5)}
- lblOp+=((mode==='orbit'&&!fl&&!focus&&!(NAV&&NAV.open)?1:0)-lblOp)*(1-Math.exp(-dt*6));
+ lblOp+=((mode==='orbit'&&!fl&&!focus&&!(NAV&&NAV.open)&&!document.body.classList.contains('home')?1:0)-lblOp)*(1-Math.exp(-dt*6));
  {const a=1-Math.exp(-dt*5);post.pic.mix+=(post.pic.want-post.pic.mix)*a;if(Math.abs(post.pic.want-post.pic.mix)<.004)post.pic.mix=post.pic.want;const u=post.fin.uniforms;u.vig.value+=((mapFloor?.95:night?.42:.25)-u.vig.value)*a;hemi.intensity+=((mapFloor?hemiBase+.5:mode==='seat'&&night?hemiBase+.45:hemiBase)-hemi.intensity)*a;for(const g of glows)g.visible=night&&!mapFloor;
   if(post.pic.want>0&&mode==='seat'){const hv=Math.atan(Math.tan(look.fov*DEG/2)*camera.aspect),my=Math.max(0,post.pic.hfov*DEG/2-hv-.01),mp=Math.max(0,post.pic.vfov*DEG/2-look.fov*DEG/2-.01);look.ty=THREE.MathUtils.clamp(look.ty,post.pic.yaw-my,post.pic.yaw+my);look.tp=THREE.MathUtils.clamp(look.tp,post.pic.pitch-mp,post.pic.pitch+mp)}}
  if(mapFloor){const used=[];for(const q of tags){const on=q.ga!=null?mapFloor==='ground':inFloor(q.q,mapFloor);v.copy(q.p).project(camera);const x=(v.x*.5+.5)*VW(),y=(-v.y*.5+.5)*VH(),w=q.e.textContent.length*7+3;const ok=on&&(!fl||fl.t>fl.dur*.8)&&x>0&&y>0&&x<VW()&&y<VH()&&!used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<20);q.e.hidden=!ok;if(ok){used.push([x,y,w]);q.e.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`}}}
- for(const l of labels){v.copy(l.p).project(camera);const vis=lblOp>0.02&&v.z<1&&Math.abs(v.x)<1.05&&Math.abs(v.y)<1.05;l.el.style.opacity=vis?lblOp.toFixed(2):0;if(vis)l.el.style.transform=`translate(${((v.x*.5+.5)*VW()).toFixed(1)}px,${((-v.y*.5+.5)*VH()).toFixed(1)}px) translate(-50%,-50%)`}
+ {const used=[];for(const l of labels){v.copy(l.p).project(camera);const x=(v.x*.5+.5)*VW(),y=(-v.y*.5+.5)*VH(),w=l.t.length*7.4+22,on=lblOp>.02&&v.z<1&&Math.abs(v.x)<1&&Math.abs(v.y)<1&&!used.some(u=>Math.abs(u[0]-x)<(u[2]+w)/2&&Math.abs(u[1]-y)<30);if(on)used.push([x,y,w]);l.op=(l.op||0)+((on?1:0)-(l.op||0))*(1-Math.exp(-dt*7));l.el.style.opacity=(l.op*lblOp).toFixed(2);if(l.op>.02)l.el.style.transform=`translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%)`}}
+ {const out=mode==='orbit'||mode==='walk'&&!NAV.first,k=post.isle.iK;k.value+=((out?1:0)-k.value)*(1-Math.exp(-dt*(out?2.6:3.4)));if(Math.abs(k.value-(out?1:0))<.004)k.value=out?1:0;houses.want=out?0:1}
  camMk.setAttribute('transform',`translate(${THREE.MathUtils.clamp(camera.position.x,-112,96).toFixed(1)} ${THREE.MathUtils.clamp(camera.position.z,-98,116).toFixed(1)})`);
  camera.getWorldDirection(v);v.setY(0).normalize().multiplyScalar(16);camLn.setAttribute('x2',v.x.toFixed(1));camLn.setAttribute('y2',v.z.toFixed(1));
  if(lite&&!pfOut){const e=camera.matrixWorld.elements,k=(e[0]+e[5]*3+e[8]*7)*50+e[12]+e[13]*3+e[14]*7;const still=Math.abs(k-seenAt)<1e-3&&!fl&&!drag&&!NAV.open&&!faders.some(f=>f.v!==f.want)&&!marker.visible;seenAt=k;if(still){if(!sharp&&++stillN>14){sharp=true;renderer.setPixelRatio(Math.min(devicePixelRatio,1.5))}else if(++skipN%(sharp?6:3))return}else{stillN=0;if(sharp){sharp=false;renderer.setPixelRatio(pr)}}}     // standing still: full sharpness, drawn less often
@@ -456,11 +459,14 @@ if(lite){const done=new Map(),simple=m=>{if(!m||m.type!=='MeshStandardMaterial'|
 function setStock(st){for(let i=0;i<S.length;i++)S[i].st=st[i];paintAll();layoutCrowd()}
 function setMatch(ev){drawScore(ev);kitUp(ev.kit);sunAt=new Date(ev.start);if(!night)setTime(false)}
 function setBasket(ids){const old=[...basket];basket.clear();ids.forEach(i=>basket.add(i));old.concat(ids).forEach(paint)}
+$('#moreBtn').onclick=()=>{const o=$('#more').hidden;$('#more').hidden=!o;$('#moreBtn').classList.toggle('on',o)};
 const T=window.Tickets;
 /* ---------- find your way ---------- */
 NAV=makeNav({D,TR,S,B,rowSeats,GR,scene,camera,V,calm,isGrass,places:FAC,VW,VH,masts:MASTS.map(([b,r])=>{const q=at(b,r);return{x:q[0],z:q[1]}}),sel:()=>selI,ga:()=>gaSel,spot:()=>lastHit,mode:()=>mode,find:T.findSeat,tickets:T.mine,
  focus:l=>{const[a,...r]=l;a?setFocus(a.stand,a.level,r):setFocus(null)},fly:(p,l)=>orbitTo(p,l,{dur:2.4}),leave:()=>{if(mode==='seat'||mode==='flying')leaveSeat(true);controls.autoRotate=false;$('#rotBtn').classList.remove('on');marker.visible=false},
- walk:on=>{if(on){fl=null;mode='walk';controls.enabled=false;camera.near=.8;camera.updateProjectionMatrix()}else{mode='orbit'}},look:(p,a)=>camera.quaternion.slerp(lookQ(camera.position,p),a),
+ el:renderer.domElement,crowds,near,calmLight:()=>night,people:list=>{list.forEach(([p,h])=>LIFE.hide(p,h))},eul,
+ walk:(on,first)=>{if(on){fl=null;mode='walk';controls.enabled=false;camera.near=first?.07:.8;camera.fov=first?(mobile?72:64):48;camera.updateProjectionMatrix()}else{mode='orbit';camera.near=.8;camera.updateProjectionMatrix();lodAt.set(0,1e4,0)}},look:(p,a)=>camera.quaternion.slerp(lookQ(camera.position,p),a),
+ sit:i=>{NAV.close(true);select(i);enterSeat(i)},
  closed:()=>{if(selI>=0){marker.visible=mode==='orbit';toBlock(S[selI].bi,selI)}else overview()}});
 $('#navBtn').onclick=()=>NAV.open?NAV.close():NAV.start();$('#wayBtn').onclick=$('#seatWay').onclick=()=>NAV.start();
 $('#mapBtn').onclick=()=>openMap('ground');$('#rings').onclick=e=>{const b=e.target.closest('button');if(b)openMap(b.dataset.f)};
@@ -471,6 +477,6 @@ msg('Warming up',0.94);
 faders.forEach(f=>setFade(f,.5));renderer.compile(scene,camera);faders.forEach(f=>setFade(f,1));renderer.compile(scene,camera);
 T.ready(api);window.__stadium=api;
 msg('Ready',1);requestAnimationFrame(loop);
-setTimeout(()=>{$('#load').style.opacity=0;setTimeout(()=>$('#load').style.display='none',900);if(selI<0&&gaSel<0&&!mapFloor&&!NAV.open)orbitTo(V(...HOME),V(0,6,0),{dur:3.2,done:()=>{controls.autoRotate=true;$('#rotBtn').classList.add('on')}})},120);
+setTimeout(()=>{$('#load').style.opacity=0;setTimeout(()=>$('#load').style.display='none',900);if(selI<0&&gaSel<0&&!mapFloor&&!NAV.open)orbitTo(V(...HOME),V(0,6,0),{dur:2.6,done:()=>{controls.autoRotate=true;$('#rotBtn').classList.add('on')}})},120);
 }
 }

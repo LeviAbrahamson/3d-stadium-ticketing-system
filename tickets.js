@@ -19,7 +19,7 @@ const roofTxt=s=>s.roof?'Under the roof':/Unity|Memorial|Centenary/.test(A.B[s.b
 let tt;const toast=t=>{$('#toast').textContent=t;$('#toast').classList.add('show');clearTimeout(tt);tt=setTimeout(()=>$('#toast').classList.remove('show'),4000)};
 
 /* ---------- pages ---------- */
-function go(v){view=v;if(A&&A.sel+A.ga>-2&&v!=='vSeats')A.deselect();$$('#dock>section').forEach(s=>s.hidden=s.id!==v);$('#dock').scrollTop=0;if(v==='vCheckout')drawCheckout();if(v==='vTickets')drawOrders();bar()}
+function go(v){view=v;document.body.classList.toggle('home',v==='vMatches');if(A&&A.sel+A.ga>-2&&v!=='vSeats')A.deselect();$$('#dock>section').forEach(s=>s.hidden=s.id!==v);$('#dock').scrollTop=0;if(v==='vCheckout')drawCheckout();if(v==='vTickets')drawOrders();bar()}
 $$('[data-go]').forEach(b=>b.onclick=()=>go(b.dataset.go==='vSeats'&&!ev?'vMatches':b.dataset.go));
 $('#brand').onclick=()=>go('vMatches');$('#myBtn').onclick=()=>go('vTickets');
 function drawMatches(){const up=EV.filter(e=>Date.parse(e.start)>Date.now());

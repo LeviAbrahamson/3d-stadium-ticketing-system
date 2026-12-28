@@ -21,7 +21,8 @@ const ao=mat({d:{value:main.depthTexture},...cu},VZ+`uniform sampler2D d;varying
   gl_FragColor=vec4(mix(clamp(1.-s/12.*2.1,0.,1.),1.,smoothstep(170.,260.,-p.z)),0.,0.,1.);}`);
 const aob=mat({t:{value:null},d:{value:main.depthTexture},...cu},VZ+`uniform sampler2D t,d;varying vec2 vUv;void main(){float z=vz(texture2D(d,vUv).r),s=0.,w=0.;for(int x=-2;x<2;x++)for(int y=-2;y<2;y++){vec2 u=vUv+(vec2(float(x),float(y))+.5)*px;float k=exp(-abs(vz(texture2D(d,u).r)-z)/(.12+.02*-z));s+=texture2D(t,u).r*k;w+=k;}gl_FragColor=vec4(vec3(s/max(w,.001)),1.);}`);
 const blur=mat({t:{value:null},px:{value:new THREE.Vector2()}},`uniform sampler2D t;uniform vec2 px;varying vec2 vUv;void main(){vec3 c=vec3(0.);for(int x=-1;x<=1;x++)for(int y=-1;y<=1;y++){float w=(x==0?2.:1.)*(y==0?2.:1.);c+=texture2D(t,vUv+vec2(float(x),float(y))*px).rgb*w;}gl_FragColor=vec4(c/16.,1.);}`);
-const fin=mat({ao:{value:null},aoK:{value:0},d:{value:main.depthTexture},bk:{value:null},dof:{value:0},...cu,t:{value:null},b:{value:null},bloom:{value:.3},vig:{value:.35},time:{value:0},grain:{value:.022},cool:{value:0}},VZ+`uniform sampler2D t,b,ao,d,bk;uniform float bloom,vig,time,grain,cool,aoK,dof;varying vec2 vUv;
+const isle={iK:{value:0},iC:{value:new THREE.Color(.004,.008,.007)},iM:{value:new THREE.Matrix4()}};
+const fin=mat({...isle,ao:{value:null},aoK:{value:0},d:{value:main.depthTexture},bk:{value:null},dof:{value:0},...cu,t:{value:null},b:{value:null},bloom:{value:.3},vig:{value:.35},time:{value:0},grain:{value:.022},cool:{value:0}},VZ+`uniform sampler2D t,b,ao,d,bk;uniform float bloom,vig,time,grain,cool,aoK,dof,iK;uniform vec3 iC;uniform mat4 iM;varying vec2 vUv;
  float h(vec2 p){return fract(sin(dot(p,vec2(12.9898,78.233))+time)*43758.5453);}
 #ifdef LITE
  float lu(vec3 c){float l=dot(c,vec3(.3,.59,.11));return l/(l+.35);}
@@ -37,6 +38,7 @@ const fin=mat({ao:{value:null},aoK:{value:0},d:{value:main.depthTexture},bk:{val
 #endif
   if(aoK>.01)c*=mix(1.,texture2D(ao,vUv).r,aoK);
   if(dof>.01){float z=-vz(texture2D(d,vUv).r),m=z;for(int i=0;i<8;i++){float a=float(i)*.785;m=min(m,-vz(texture2D(d,vUv+vec2(cos(a),sin(a))*px*13.).r));}float k=max(smoothstep(2.3,.75,z),smoothstep(1.9,.6,m)*.75)*dof;c=mix(c,texture2D(bk,vUv).rgb,k);}
+  if(iK>.004){vec4 w=iM*vec4(vec3(vUv,texture2D(d,vUv).r)*2.-1.,1.);w/=w.w;float r=length(w.xz-vec2(-4.,8.));c=mix(c,iC,smoothstep(138.,235.,r)*iK);}
   c+=texture2D(b,vUv).rgb*bloom;float l=dot(c,vec3(.2126,.7152,.0722));
   c=mix(c,c*mix(vec3(.82,.95,1.22),vec3(1.05,1.,.95),smoothstep(0.,.55,l)),cool);                       // cool shadows, warm lights
   vec2 d=vUv-.5;c*=1.-vig*smoothstep(.12,.62,dot(d,d)*1.55);gl_FragColor=vec4(c,1.);
@@ -54,7 +56,7 @@ function draw(){resize();if(pic.mix<.999){renderer.setRenderTarget(main);rendere
   fin.uniforms.dof.value=level>0?dof:0;if(level>0&&dof>.01){let s=main;dn.uniforms.first.value=0;for(const r of bl){dn.uniforms.t.value=s.texture;dn.uniforms.px.value.set(1/s.width,1/s.height);pass(dn,r);s=r}for(let i=1;i>=0;i--){blur.uniforms.t.value=s.texture;blur.uniforms.px.value.set(1.3/s.width,1.3/s.height);pass(blur,blU[i]);s=blU[i]}fin.uniforms.bk.value=s.texture}cu.px.value.set(1/W,1/H);
   if(bloomOn){let src=main;for(let i=0;i<N;i++){dn.uniforms.t.value=src.texture;dn.uniforms.px.value.set(1/src.width,1/src.height);dn.uniforms.first.value=i?0:1;pass(dn,down[i]);src=down[i]}
    let s=down[N-1];for(let i=N-2;i>=0;i--){upm.uniforms.t.value=s.texture;upm.uniforms.b.value=down[i].texture;upm.uniforms.px.value.set(1/s.width,1/s.height);pass(upm,up[i]);s=up[i]}fin.uniforms.b.value=s.texture}
-  fin.uniforms.t.value=main.texture;fin.uniforms.time.value=(performance.now()*.001)%10;pass(fin,null)}
+  isle.iM.value.multiplyMatrices(camera.matrixWorld,camera.projectionMatrixInverse);fin.uniforms.t.value=main.texture;fin.uniforms.time.value=(performance.now()*.001)%10;pass(fin,null)}
  if(pic.mix>.001){renderer.setRenderTarget(null);pCam.fov=camera.fov;pCam.aspect=camera.aspect;pCam.updateProjectionMatrix();pCam.quaternion.copy(camera.quaternion);pMat.opacity=pic.mix;const a=renderer.autoClear;renderer.autoClear=pic.mix>=.999;renderer.render(pScene,pCam);renderer.autoClear=a}}
 function setPic(tex,yaw,pitch,hfov,aspect){pMat.map=tex;pMat.needsUpdate=true;const w=2*Math.tan(hfov*Math.PI/360);pMesh.scale.set(w,w/aspect,1);pMesh.position.set(0,0,-1);pRig.rotation.set(pitch,yaw,0,'YXZ');Object.assign(pic,{yaw,pitch,hfov,vfov:2*Math.atan(w/aspect/2)*180/Math.PI})}
-return{get tris(){return tris},get calls(){return calls},get msaa(){return main.samples},set msaa(v){main.samples=v;main.dispose()},get level(){return level},set level(v){level=v;if(v<1){bloomOn=false;fin.uniforms.bloom.value=0}},get dof(){return dof},set dof(v){dof=v},draw,fin,pic,setPic,get bloom(){return bloomOn},set bloom(v){bloomOn=v;if(!v)fin.uniforms.bloom.value=0}}};
+return{isle,get tris(){return tris},get calls(){return calls},get msaa(){return main.samples},set msaa(v){main.samples=v;main.dispose()},get level(){return level},set level(v){level=v;if(v<1){bloomOn=false;fin.uniforms.bloom.value=0}},get dof(){return dof},set dof(v){dof=v},draw,fin,pic,setPic,get bloom(){return bloomOn},set bloom(v){bloomOn=v;if(!v)fin.uniforms.bloom.value=0}}};
